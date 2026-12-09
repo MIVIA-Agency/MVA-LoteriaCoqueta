@@ -248,11 +248,7 @@
         key: [product.id, state.size || '', state.design, state.color, coins ? coins.preset + JSON.stringify(coins.mix) : '', notes].join('|'),
         productId: product.id, qty: state.qty, size: state.size, design: state.design, color: state.color, coins, notes,
       });
-      const toast = document.getElementById('toast');
-      toast.textContent = t('opt.added');
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 1800);
-      setTimeout(openCart, 400);
+      openCart();
       state.qty = 1; update();
     });
 

@@ -15,7 +15,7 @@
 
 // grams / mm are the bare piece. TODO: replace with packed weights once the client weighs them.
 const CATALOG = {
-  'kit-completo': { name: { es: 'Kit completo', en: 'Complete kit' }, cents: 7000, coins: true, freeShipping: true },
+  'kit-completo': { name: { es: 'Kit completo', en: 'Complete kit' }, cents: 6999, coins: true, freeShipping: true },
   'fichero': { name: { es: 'Fichero', en: 'Fichero (token canister)' }, cents: 3999, coins: true, freeShipping: true },
   'caja-cartas': {
     name: { es: 'Caja para cartas', en: 'Card box' },

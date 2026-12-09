@@ -30,6 +30,7 @@ const I18N = {
     'cart.emptyBody': 'Elige un producto y personalízalo a tu gusto.',
     'cart.browse': 'Ver productos', 'cart.total': 'Total estimado',
     'cart.note': 'Si tu pedido incluye un kit completo o un fichero, todo tu pedido se envía gratis.',
+    'cart.view': 'Ver pedido',
     'cart.subtotal': 'Subtotal', 'cart.shipping': 'Envío',
     'ship.title': 'Envío', 'ship.intro': 'Escribe tu dirección para calcular el envío con USPS.',
     'ship.name': 'Nombre completo', 'ship.street1': 'Dirección', 'ship.street2': 'Apto, unidad (opcional)',
@@ -68,7 +69,7 @@ const I18N = {
     'hero.t1': 'La lotería de siempre,', 'hero.t2': 'bien coqueta.',
     'hero.body': 'Ficheros con organizador de monedas, fichas magnéticas y kits completos a juego. Elige tu diseño, tu color y cómo guardas tus monedas.',
     'hero.cta': 'Ver productos', 'hero.how': 'Cómo funciona', 'hero.colors': '8 colores disponibles',
-    'hero.cardPrice': '$70 USD · envío incluido',
+    'hero.cardPrice': '$69.99 USD · envío incluido',
     'home.kicker': '¡Corre y se va!', 'home.products': 'Nuestros productos', 'home.all': 'Ver todos los productos',
     'home.piecesTitle': 'También por pieza', 'home.piecesBody': 'Cada pieza del kit se vende por separado.',
     'how.title': 'Cómo funciona el fichero',
@@ -119,6 +120,7 @@ const I18N = {
     'cart.emptyBody': 'Pick a product and make it yours.',
     'cart.browse': 'Shop products', 'cart.total': 'Estimated total',
     'cart.note': 'If your order includes a complete kit or a fichero, your whole order ships free.',
+    'cart.view': 'View order',
     'cart.subtotal': 'Subtotal', 'cart.shipping': 'Shipping',
     'ship.title': 'Shipping', 'ship.intro': 'Enter your address to get USPS shipping prices.',
     'ship.name': 'Full name', 'ship.street1': 'Street address', 'ship.street2': 'Apt, unit (optional)',
@@ -157,7 +159,7 @@ const I18N = {
     'hero.t1': 'The lotería you love,', 'hero.t2': 'made coqueta.',
     'hero.body': 'Token canisters with coin organizers, magnetic tokens and full matching kits. Choose your design, your color and how you store your coins.',
     'hero.cta': 'Shop now', 'hero.how': 'How it works', 'hero.colors': '8 colors available',
-    'hero.cardPrice': '$70 USD · free shipping',
+    'hero.cardPrice': '$69.99 USD · free shipping',
     'home.kicker': '¡Corre y se va!', 'home.products': 'Our products', 'home.all': 'See all products',
     'home.piecesTitle': 'Also sold by the piece', 'home.piecesBody': 'Every piece in the kit is sold separately.',
     'how.title': 'How the fichero works',
@@ -215,6 +217,7 @@ function setLang(lang) {
   localStorage.setItem('lc_lang', lang);
   document.documentElement.lang = lang;
   renderHeader(); renderFooter(); renderCartCount(); renderCartDrawerShell(); renderCartDrawer();
+  renderCartCount();
   applyI18n();
   langListeners.forEach((fn) => fn());
 }
@@ -251,7 +254,7 @@ const coinsText = (c) => `${t(COIN_PRESETS.find((p) => p.id === c.preset).label)
 
 const PRODUCTS = [
   {
-    id: 'kit-completo', num: 1, group: 'sets', price: 70, shipIncluded: true,
+    id: 'kit-completo', num: 1, group: 'sets', price: 69.99, shipIncluded: true,
     card: { es: 'El Kit Completo', en: 'The Complete Kit' },
     name: { es: 'Kit completo', en: 'Complete kit' },
     image: 'assets/kit-sakura-rosa.jpg',
@@ -503,11 +506,24 @@ function mountWhatsAppButton() {
 
 /* ---------- Cart drawer ---------- */
 function renderCartCount() {
-  const el = document.getElementById('cart-count');
-  if (!el) return;
   const n = Cart.count();
-  el.textContent = n;
-  el.classList.toggle('hidden', n === 0);
+  const el = document.getElementById('cart-count');
+  if (el) { el.textContent = n; el.classList.toggle('hidden', n === 0); }
+  const fab = document.getElementById('cart-fab');
+  if (fab) {
+    fab.classList.toggle('hidden', n === 0);
+    fab.innerHTML = `${bagIcon.replace('w-6 h-6', 'w-5 h-5')}<span>${t('cart.view')}</span><span class="bg-rose text-white rounded-full min-w-6 h-6 px-1.5 grid place-items-center text-xs font-bold">${n}</span>`;
+  }
+}
+
+function mountCartButton() {
+  // Always-visible way back to the order once something is in it (the header icon is easy to miss on phones).
+  const b = document.createElement('button');
+  b.id = 'cart-fab';
+  b.type = 'button';
+  b.className = 'hidden fixed bottom-5 left-5 z-40 h-14 pl-4 pr-3 rounded-full bg-plum text-cream font-semibold shadow-lg flex items-center gap-2 hover:scale-105 transition';
+  b.addEventListener('click', openCart);
+  document.body.appendChild(b);
 }
 
 function renderCartDrawer() {
@@ -533,10 +549,10 @@ function renderCartDrawer() {
           <p class="text-xs text-plum/70 mt-1">${itemSummary(i)}</p>
           ${i.notes ? `<p class="text-xs text-plum/70 mt-1 italic">“${escapeHtml(i.notes)}”</p>` : ''}
           <div class="flex items-center gap-2 mt-2">
-            <button class="qty-btn" data-key="${i.key}" data-d="-1" aria-label="−">−</button>
-            <span class="w-6 text-center text-sm">${i.qty}</span>
-            <button class="qty-btn" data-key="${i.key}" data-d="1" aria-label="+">+</button>
-            <button class="ml-auto text-xs underline text-plum/60 hover:text-rose" data-remove="${i.key}">${t('cart.remove')}</button>
+            <button class="qty-btn !w-9 !h-9 text-lg" data-key="${escapeHtml(i.key)}" data-d="-1" aria-label="−">−</button>
+            <span class="w-7 text-center">${i.qty}</span>
+            <button class="qty-btn !w-9 !h-9 text-lg" data-key="${escapeHtml(i.key)}" data-d="1" aria-label="+">+</button>
+            <button class="ml-auto text-xs underline text-plum/60 hover:text-rose p-2 -m-2" data-remove="${escapeHtml(i.key)}">${t('cart.remove')}</button>
           </div>
         </div>
       </div>`;
@@ -753,6 +769,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderHeader();
   renderFooter();
   mountCartDrawer();
+  mountCartButton();
   mountWhatsAppButton();
   renderCartCount();
   applyI18n();
