@@ -5,7 +5,11 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
-  }
+  },
+  "routes": [
+    { "pattern": "loteriacoqueta.com", "custom_domain": true },
+    { "pattern": "www.loteriacoqueta.com", "custom_domain": true }
+  ]
   // Secrets (set with `npx wrangler secret put <NAME>`, never commit):
   //   STRIPE_SECRET_KEY, SHIPPO_API_KEY,
   //   SHIP_FROM_NAME, SHIP_FROM_STREET, SHIP_FROM_CITY, SHIP_FROM_STATE, SHIP_FROM_ZIP
