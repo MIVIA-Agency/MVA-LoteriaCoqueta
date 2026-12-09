@@ -37,7 +37,7 @@ const PADDING_MM = 25;
 
 const SERVICES = { usps_ground_advantage: 'USPS Ground Advantage', usps_priority: 'USPS Priority Mail' };
 
-const DESIGNS = { sakura: 'Sakura', mandala: 'Mandala' }; // only designs that can be ordered today
+const DESIGNS = { sakura: 'Sakura', mandala: 'Mandala', liso: { es: 'Liso', en: 'Plain' } }; // only designs that can be ordered today
 const COLORS = {
   'rosa-bebe': { es: 'Rosa bebé', en: 'Baby pink' },
   'morado': { es: 'Morado', en: 'Purple' },
@@ -52,8 +52,8 @@ const COIN_PRESETS = { mixto: 'Mixto', quarters: 'Solo quarters', dimes: 'Solo d
 const PRESET_MIX = { mixto: { q: 3, d: 3, n: 2 }, quarters: { q: 8, d: 0, n: 0 }, dimes: { q: 0, d: 8, n: 0 }, nickels: { q: 0, d: 0, n: 8 } };
 
 const LABELS = {
-  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío incluido' },
-  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', freeShipping: 'Free shipping' },
+  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío incluido', localRgv: 'Entrega local gratis (Valle / RGV)' },
+  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', freeShipping: 'Free shipping', localRgv: 'Free local delivery (RGV)' },
 };
 
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
@@ -68,7 +68,8 @@ function validateItem(raw, lang) {
   const product = CATALOG[raw?.productId] || fail('unknown product');
   const qty = Number(raw.qty);
   if (!Number.isInteger(qty) || qty < 1 || qty > 20) fail('bad quantity');
-  const design = DESIGNS[raw.design] || fail('bad design');
+  const d = DESIGNS[raw.design] || fail('bad design');
+  const design = typeof d === 'string' ? d : d[lang];
   const color = COLORS[raw.color]?.[lang] || fail('bad color');
   const L = LABELS[lang];
 
@@ -165,7 +166,7 @@ async function shippo(env, path, body) {
 }
 
 /** Live USPS rates for the cart, cheapest per service we offer. */
-async function quote(env, items, addr) {
+async function quote(env, items, addr, lang) {
   const from = shipFrom(env);
   const checked = await shippo(env, '/addresses/', { ...addr, validate: true });
   if (checked.validation_results && checked.validation_results.is_valid === false) fail('address not found');
@@ -179,6 +180,8 @@ async function quote(env, items, addr) {
     if (!rates[service] || cents < rates[service].cents) rates[service] = { service, name: SERVICES[service], cents, days: r.estimated_days ?? null };
   }
   const list = Object.values(rates).sort((a, b) => a.cents - b.cents);
+  // Rio Grande Valley ZIPs (785xx): the shop delivers these by hand, free.
+  if (addr.zip.startsWith('785')) list.unshift({ service: 'local_rgv', name: LABELS[lang].localRgv, cents: 0, days: null });
   if (!list.length) fail('no rates for this address');
   return list;
 }
@@ -236,7 +239,7 @@ async function handleRates(body, env) {
   const cart = validateCart(body);
   if (!cart.needsShipping) return json({ free: true, rates: [] });
   const addr = validateAddress(body.address);
-  return json({ free: false, rates: await quote(env, cart.items, addr) });
+  return json({ free: false, rates: await quote(env, cart.items, addr, cart.lang) });
 }
 
 async function handleCheckout(body, env, origin) {
@@ -247,7 +250,7 @@ async function handleCheckout(body, env, origin) {
   if (cart.needsShipping) {
     // Re-quote on the server: the browser only says which address and service, never the price.
     const addr = validateAddress(body.shipping?.address);
-    const rates = await quote(env, cart.items, addr);
+    const rates = await quote(env, cart.items, addr, cart.lang);
     const rate = rates.find((r) => r.service === body.shipping?.service) || fail('pick a shipping option');
     shipping = { addr, rate };
   }

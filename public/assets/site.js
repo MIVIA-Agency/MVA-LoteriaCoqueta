@@ -29,7 +29,7 @@ const I18N = {
     'cart.title': 'Tu pedido', 'cart.emptyTitle': 'Tu pedido está vacío',
     'cart.emptyBody': 'Elige un producto y personalízalo a tu gusto.',
     'cart.browse': 'Ver productos', 'cart.total': 'Total estimado',
-    'cart.note': 'Si tu pedido incluye un kit completo o un fichero, todo tu pedido se envía gratis.',
+    'cart.note': 'Si tu pedido incluye un kit completo o un fichero, todo tu pedido se envía gratis. En el Valle (RGV) te lo entregamos gratis.',
     'cart.view': 'Ver pedido',
     'cart.subtotal': 'Subtotal', 'cart.shipping': 'Envío',
     'ship.title': 'Envío', 'ship.intro': 'Escribe tu dirección para calcular el envío con USPS.',
@@ -70,6 +70,7 @@ const I18N = {
     'hero.body': 'Ficheros con organizador de monedas, fichas magnéticas y kits completos a juego. Elige tu diseño, tu color y cómo guardas tus monedas.',
     'hero.cta': 'Ver productos', 'hero.how': 'Cómo funciona', 'hero.colors': '8 colores disponibles',
     'hero.cardPrice': '$69.99 USD · envío incluido',
+    'hero.rgv': '🚗 Entrega local gratis en el Valle (RGV)',
     'home.kicker': '¡Corre y se va!', 'home.products': 'Nuestros productos', 'home.all': 'Ver todos los productos',
     'home.piecesTitle': 'También por pieza', 'home.piecesBody': 'Cada pieza del kit se vende por separado.',
     'how.title': 'Cómo funciona el fichero',
@@ -77,7 +78,7 @@ const I18N = {
     'how.1t': 'Organizador de monedas', 'how.1b': '8 columnas: mixto (3 quarters, 3 dimes, 2 nickels), de una sola moneda o repartidas a tu gusto.',
     'how.2t': 'Fichas magnéticas', 'how.2b': 'Debajo del organizador hay espacio para tus 100 fichas, listas para marcar tus cartas.',
     'how.3t': 'Palita magnética', 'how.3b': 'Sale de la base del bote y levanta las fichas de tu tabla en un solo movimiento.',
-    'designs.title': 'Diseños', 'designs.body': 'Cada diseño va en relieve en todas las piezas y viene en los 8 colores. Y vienen más en camino.',
+    'designs.title': 'Diseños', 'designs.body': 'Elige Sakura o Mandala en relieve, o liso. Todos vienen en los 8 colores, y vienen más diseños en camino.',
     'colors.title': 'Tu color favorito', 'colors.body': 'Todos los productos y diseños vienen en estos 8 colores.',
     'tt.title': 'Míranos en TikTok', 'tt.body': 'Lanzamientos, colores nuevos y diseños que vienen en camino.', 'tt.cta': 'Seguir en TikTok',
 
@@ -119,7 +120,7 @@ const I18N = {
     'cart.title': 'Your order', 'cart.emptyTitle': 'Your order is empty',
     'cart.emptyBody': 'Pick a product and make it yours.',
     'cart.browse': 'Shop products', 'cart.total': 'Estimated total',
-    'cart.note': 'If your order includes a complete kit or a fichero, your whole order ships free.',
+    'cart.note': 'If your order includes a complete kit or a fichero, your whole order ships free. In the Rio Grande Valley (RGV) we deliver for free.',
     'cart.view': 'View order',
     'cart.subtotal': 'Subtotal', 'cart.shipping': 'Shipping',
     'ship.title': 'Shipping', 'ship.intro': 'Enter your address to get USPS shipping prices.',
@@ -156,6 +157,7 @@ const I18N = {
     'coins.needs8': 'Assign all 8 organizer columns to continue.',
 
     'hero.badge': '8 colors · Cute designs',
+    'hero.rgv': '🚗 Free local delivery in the Rio Grande Valley (RGV)',
     'hero.t1': 'The lotería you love,', 'hero.t2': 'made coqueta.',
     'hero.body': 'Token canisters with coin organizers, magnetic tokens and full matching kits. Choose your design, your color and how you store your coins.',
     'hero.cta': 'Shop now', 'hero.how': 'How it works', 'hero.colors': '8 colors available',
@@ -167,7 +169,7 @@ const I18N = {
     'how.1t': 'Coin organizer', 'how.1b': '8 columns: mixed (3 quarters, 3 dimes, 2 nickels), a single coin type, or split your way.',
     'how.2t': 'Magnetic tokens', 'how.2b': 'Under the organizer there’s room for your 100 tokens, ready to mark your cards.',
     'how.3t': 'Magnetic scoop', 'how.3b': 'It slides out of the base and picks every token off your board in one sweep.',
-    'designs.title': 'Designs', 'designs.body': 'Each design is embossed on every piece and comes in all 8 colors. More on the way.',
+    'designs.title': 'Designs', 'designs.body': 'Pick embossed Sakura or Mandala, or go plain. All come in the 8 colors, with more designs on the way.',
     'colors.title': 'Your favorite color', 'colors.body': 'Every product and design comes in these 8 colors.',
     'tt.title': 'Watch us on TikTok', 'tt.body': 'New drops, new colors and designs on the way.', 'tt.cta': 'Follow on TikTok',
 
@@ -237,8 +239,7 @@ const COLORS = [
 const DESIGNS = [
   { id: 'sakura', name: 'Sakura', note: { es: 'Flores de cerezo en relieve', en: 'Embossed cherry blossoms' }, available: true },
   { id: 'mandala', name: 'Mandala', note: { es: 'Encaje y mandalas finos', en: 'Fine lace and mandalas' }, available: true },
-  { id: 'conchitas', name: 'Conchitas', note: { es: 'Próximamente', en: 'Coming soon' }, available: false },
-  { id: 'personajes', name: { es: 'Personajes de Lotería', en: 'Lotería Characters' }, note: { es: 'Próximamente', en: 'Coming soon' }, available: false },
+  { id: 'liso', name: { es: 'Liso', en: 'Plain' }, note: { es: 'Limpio y sencillo, sin diseño', en: 'Clean and simple, no design' }, available: true },
 ];
 
 // 8 columns total. q = quarters, d = dimes, n = nickels.
@@ -630,7 +631,7 @@ function renderShipping() {
         <label class="opt flex items-center gap-3 cursor-pointer !py-2" aria-checked="${r.service === Ship.service}">
           <input type="radio" name="ship-rate" value="${r.service}" ${r.service === Ship.service ? 'checked' : ''} class="accent-rose">
           <span class="flex-1 text-sm"><b>${r.name}</b>${r.days ? `<br><span class="text-xs text-plum/60">${t('ship.days', { n: r.days })}</span>` : ''}</span>
-          <span class="text-sm font-semibold">${money(r.cents / 100)}</span>
+          <span class="text-sm font-semibold">${r.cents ? money(r.cents / 100) : t('ship.freeShort')}</span>
         </label>`).join('') : ''}</div>
     </div>`;
 
