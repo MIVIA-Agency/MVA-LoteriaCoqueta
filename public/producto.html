@@ -53,6 +53,7 @@
 
           <fieldset id="coins-block" class="hidden">
             <legend class="font-semibold text-plum mb-3"><span class="step"></span> <span data-i18n="opt.coins"></span> <span id="v-coins" class="font-normal text-plum/60"></span></legend>
+            <div id="o-cur" role="radiogroup" class="inline-flex rounded-full border-2 border-plum/15 bg-white p-1 mb-3"></div>
             <div id="o-coins" role="radiogroup" class="grid grid-cols-2 gap-3"></div>
             <div id="custom-coins" class="hidden mt-4 rounded-2xl bg-white border-2 border-plum/10 p-5">
               <div id="coin-cols" class="coin-cols mb-4" aria-hidden="true"></div>
@@ -95,8 +96,7 @@
   <script src="assets/site.js"></script>
   <script>
     const product = productById(new URLSearchParams(location.search).get('id')) || PRODUCTS[0];
-    const state = { size: product.sizes ? availableSizes(product)[0].id : null, design: 'sakura', color: 'rosa-bebe', coins: 'mixto', custom: { q: 3, d: 3, n: 2 }, qty: 1, imageMode: 'product' };
-    const COIN_KEYS = [['q', 'coins.q'], ['d', 'coins.d'], ['n', 'coins.n']];
+    const state = { size: product.sizes ? availableSizes(product)[0].id : null, design: 'sakura', color: 'rosa-bebe', coins: 'mixto', custom: { usd: { q: 3, d: 3, n: 2 }, mxn: { p1: 2, p2: 2, p5: 2, p10: 2 } }, qty: 1, imageMode: 'product' };
 
     if (product.coins) document.getElementById('coins-block').classList.remove('hidden');
     if (product.sizes) document.getElementById('size-block').classList.remove('hidden');
@@ -108,9 +108,10 @@
     });
 
     const thumbs = [{ src: product.image, mode: 'product' }, ...COLORS.map(c => ({ src: `assets/colores/${c.id}.jpg`, mode: 'color', color: c.id }))];
-    const currentMix = () => state.coins === 'custom' ? state.custom : COIN_PRESETS.find(p => p.id === state.coins).mix;
-    const customSum = () => state.custom.q + state.custom.d + state.custom.n;
-    const coinsValid = () => !product.coins || state.coins !== 'custom' || customSum() === 8;
+    const cur = () => coinPreset(state.coins).cur;
+    const currentMix = () => coinPreset(state.coins).mix || state.custom[cur()];
+    const sumOf = (m) => Object.values(m).reduce((a, b) => a + b, 0);
+    const coinsValid = () => !product.coins || mixValid(currentMix());
 
     function bindRadios(groupId, key) {
       document.querySelectorAll(`#${groupId} [role=radio]`).forEach(b => b.addEventListener('click', () => {
@@ -144,20 +145,6 @@
         </button>`).join('');
       document.getElementById('o-color').innerHTML = COLORS.map(c => `
         <button type="button" role="radio" class="swatch" data-val="${c.id}" style="background:${c.hex}" aria-label="${L(c.name)}" title="${L(c.name)}"></button>`).join('');
-      document.getElementById('o-coins').innerHTML = COIN_PRESETS.map(p => `
-        <button type="button" role="radio" class="opt ${p.id === 'custom' ? 'col-span-2' : ''}" data-val="${p.id}">
-          <span class="block font-semibold text-plum">${t(p.label)}${p.id === 'mixto' ? ' <span class="text-rose">3/3/2</span>' : ''}</span>
-          <span class="block text-xs text-plum/60 mt-0.5">${p.mix ? (p.id === 'mixto' ? mixText(p.mix) : t('coins.all8')) : t('coins.customNote')}</span>
-        </button>`).join('');
-      document.getElementById('coin-steppers').innerHTML = COIN_KEYS.map(([k, label]) => `
-        <div class="flex items-center justify-between gap-3">
-          <span class="flex items-center gap-2 text-sm font-semibold"><span class="w-3 h-3 rounded-full coin-dot-${k}"></span>${t(label)}</span>
-          <span class="flex items-center gap-2">
-            <button type="button" class="qty-btn" data-coin="${k}" data-d="-1" aria-label="− ${t(label)}">−</button>
-            <span id="c-${k}" class="w-6 text-center font-semibold"></span>
-            <button type="button" class="qty-btn" data-coin="${k}" data-d="1" aria-label="+ ${t(label)}">+</button>
-          </span>
-        </div>`).join('');
       document.getElementById('thumbs').innerHTML = thumbs.map((th, i) => `
         <button type="button" class="thumb aspect-square rounded-lg overflow-hidden border-2 border-transparent" data-i="${i}" aria-label="${th.color ? L(colorById(th.color).name) : L(product.name)}">
           <img src="${th.src}" alt="" class="w-full h-full object-cover" loading="lazy">
@@ -166,14 +153,7 @@
       if (product.sizes) bindRadios('o-size', 'size');
       bindRadios('o-design', 'design');
       bindRadios('o-color', 'color');
-      bindRadios('o-coins', 'coins');
-      document.querySelectorAll('[data-coin]').forEach(b => b.addEventListener('click', () => {
-        const k = b.dataset.coin, d = Number(b.dataset.d);
-        const next = state.custom[k] + d;
-        if (next < 0 || (d > 0 && customSum() >= 8)) return;
-        state.custom[k] = next;
-        update();
-      }));
+      if (product.coins) renderCoins();
       document.querySelectorAll('.thumb').forEach(b => b.addEventListener('click', () => {
         const th = thumbs[b.dataset.i];
         state.imageMode = th.mode;
@@ -183,11 +163,47 @@
       update();
     }
 
+    // Coin organizer: currency toggle, presets for that currency, and the custom column builder.
+    function renderCoins() {
+      const c = cur();
+      document.getElementById('o-cur').innerHTML = Object.entries(COIN_SETS).map(([id, set]) => `
+        <button type="button" role="radio" class="px-4 py-1.5 rounded-full text-sm font-semibold transition ${id === c ? 'bg-plum text-cream' : 'text-plum/70'}" aria-checked="${id === c}" data-cur="${id}">${t(set.label)}</button>`).join('');
+      const presets = COIN_PRESETS.filter(p => p.cur === c);
+      const sub = (p) => !p.mix ? t('coins.customNote') : p.id === 'mixto' ? mixText(p.mix) : p.id === 'quarters' ? t('coins.q7') : p.id === 'mixto-mxn' ? t('coins.mxnMix') : t('coins.all8');
+      document.getElementById('o-coins').innerHTML = presets.map(p => `
+        <button type="button" role="radio" class="opt ${p.id === 'custom' ? 'col-span-2' : ''}" data-val="${p.id}">
+          <span class="block font-semibold text-plum">${t(p.label)}${p.id === 'mixto' ? ' <span class="text-rose">3/3/2</span>' : ''}</span>
+          <span class="block text-xs text-plum/60 mt-0.5">${sub(p)}</span>
+        </button>`).join('');
+      document.getElementById('coin-steppers').innerHTML = COIN_SETS[c].coins.map(([k, label]) => `
+        <div class="flex items-center justify-between gap-3">
+          <span class="flex items-center gap-2 text-sm font-semibold"><span class="w-3 h-3 rounded-full coin-dot-${k}"></span>${t(label)}</span>
+          <span class="flex items-center gap-2">
+            <button type="button" class="qty-btn" data-coin="${k}" data-d="-1" aria-label="− ${t(label)}">−</button>
+            <span id="c-${k}" class="w-6 text-center font-semibold"></span>
+            <button type="button" class="qty-btn" data-coin="${k}" data-d="1" aria-label="+ ${t(label)}">+</button>
+          </span>
+        </div>`).join('');
+      document.querySelectorAll('#o-cur [data-cur]').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.cur === cur()) return;
+        state.coins = b.dataset.cur === 'mxn' ? 'mixto-mxn' : 'mixto';
+        renderCoins(); update();
+      }));
+      bindRadios('o-coins', 'coins');
+      document.querySelectorAll('[data-coin]').forEach(b => b.addEventListener('click', () => {
+        const mix = state.custom[cur()], k = b.dataset.coin;
+        const next = { ...mix, [k]: mix[k] + Number(b.dataset.d) };
+        if (next[k] < 0 || sumOf(next) > coinCols(next)) return;
+        state.custom[cur()] = next;
+        update();
+      }));
+    }
+
     function update() {
       const labels = {
         design: L(designById(state.design).name),
         color: L(colorById(state.color).name),
-        coins: t(COIN_PRESETS.find(p => p.id === state.coins).label),
+        coins: (cur() === 'mxn' ? t('coins.pesos') + ' · ' : '') + t(coinPreset(state.coins).label),
       };
       if (product.sizes) {
         labels.size = L(product.sizes.find(s => s.id === state.size).name);
@@ -199,17 +215,19 @@
       }
 
       // Custom coin builder
-      const isCustom = state.coins === 'custom';
+      const isCustom = !coinPreset(state.coins).mix;
       document.getElementById('custom-coins').classList.toggle('hidden', !isCustom);
-      const cols = [...'q'.repeat(state.custom.q), ...'d'.repeat(state.custom.d), ...'n'.repeat(state.custom.n)];
-      while (cols.length < 8) cols.push('');
-      const abbr = { q: '25¢', d: '10¢', n: '5¢' };
-      document.getElementById('coin-cols').innerHTML = cols.map(c => `<span class="${c}">${abbr[c] || ''}</span>`).join('');
-      for (const [k] of COIN_KEYS) document.getElementById(`c-${k}`).textContent = state.custom[k];
-      const left = 8 - customSum();
-      const status = document.getElementById('coin-status');
-      status.textContent = left === 0 ? t('coins.done') : t('coins.left', { n: left });
-      status.className = 'mt-4 text-sm font-semibold ' + (left === 0 ? 'text-green-700' : 'text-rose');
+      if (product.coins) {
+        const mix = state.custom[cur()], set = COIN_SETS[cur()].coins, n = coinCols(mix);
+        const cols = set.flatMap(([k, , abbr]) => Array(mix[k]).fill([k, abbr]));
+        while (cols.length < n) cols.push(['', '']);
+        document.getElementById('coin-cols').innerHTML = cols.map(([k, abbr]) => `<span class="${k}">${abbr}</span>`).join('');
+        for (const [k] of set) document.getElementById(`c-${k}`).textContent = mix[k];
+        const left = n - sumOf(mix);
+        const status = document.getElementById('coin-status');
+        status.textContent = left === 0 ? t('coins.done', { n }) + (n === 7 ? ' ' + t('coins.q7note') : '') : t('coins.left', { n: left });
+        status.className = 'mt-4 text-sm font-semibold ' + (left === 0 ? 'text-green-700' : 'text-rose');
+      }
 
       // Gallery
       const img = document.getElementById('main-img');

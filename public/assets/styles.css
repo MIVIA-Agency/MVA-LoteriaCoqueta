@@ -52,3 +52,8 @@ body { background: #FFF7EF; color: #5A1530; font-family: 'DM Sans', system-ui, s
 .coin-cols span.d { background: #C9195C; border: 0; color: #fff; }
 .coin-cols span.n { background: #F8CADA; border: 0; color: #5A1530; }
 .coin-dot-q { background: #5A1530; } .coin-dot-d { background: #C9195C; } .coin-dot-n { background: #F8CADA; }
+.coin-cols span.p1 { background: #F8CADA; border: 0; color: #5A1530; }
+.coin-cols span.p2 { background: #D9A441; border: 0; color: #5A1530; }
+.coin-cols span.p5 { background: #C9195C; border: 0; color: #fff; }
+.coin-cols span.p10 { background: #5A1530; border: 0; color: #fff; }
+.coin-dot-p1 { background: #F8CADA; } .coin-dot-p2 { background: #D9A441; } .coin-dot-p5 { background: #C9195C; } .coin-dot-p10 { background: #5A1530; }

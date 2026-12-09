@@ -48,12 +48,45 @@ const COLORS = {
   'amarillo': { es: 'Amarillo', en: 'Yellow' },
   'azul': { es: 'Azul', en: 'Blue' },
 };
-const COIN_PRESETS = { mixto: 'Mixto', quarters: 'Solo quarters', dimes: 'Solo dimes', nickels: 'Solo nickels', custom: 'Personalizado' };
-const PRESET_MIX = { mixto: { q: 3, d: 3, n: 2 }, quarters: { q: 8, d: 0, n: 0 }, dimes: { q: 0, d: 8, n: 0 }, nickels: { q: 0, d: 0, n: 8 } };
+// Coin organizer: 8 columns, except quarters only (bigger coins), which fits 7.
+const COIN_SETS = {
+  usd: { keys: ['q', 'd', 'n'], tag: { q: 'Q', d: 'D', n: 'N' } },
+  mxn: { keys: ['p1', 'p2', 'p5', 'p10'], tag: { p1: '×$1', p2: '×$2', p5: '×$5', p10: '×$10' } },
+};
+const COIN_PRESETS = {
+  mixto: { cur: 'usd', name: { es: 'Mixto', en: 'Mixed' }, mix: { q: 3, d: 3, n: 2 } },
+  quarters: { cur: 'usd', name: { es: 'Solo quarters', en: 'Quarters only' }, mix: { q: 7, d: 0, n: 0 } },
+  dimes: { cur: 'usd', name: { es: 'Solo dimes', en: 'Dimes only' }, mix: { q: 0, d: 8, n: 0 } },
+  nickels: { cur: 'usd', name: { es: 'Solo nickels', en: 'Nickels only' }, mix: { q: 0, d: 0, n: 8 } },
+  custom: { cur: 'usd', name: { es: 'Personalizado', en: 'Custom' } },
+  'mixto-mxn': { cur: 'mxn', name: { es: 'Pesos MX, mixto', en: 'MX pesos, mixed' }, mix: { p1: 2, p2: 2, p5: 2, p10: 2 } },
+  'custom-mxn': { cur: 'mxn', name: { es: 'Pesos MX, personalizado', en: 'MX pesos, custom' } },
+};
+
+// Free hand delivery area, roughly Peñitas to Mercedes and up to Hargill. Everything else ships by USPS.
+const LOCAL_ZIPS = new Set([
+  '78501', '78502', '78503', '78504', '78505', // McAllen
+  '78539', '78540', '78541', '78542', // Edinburg
+  '78572', '78573', '78574', // Mission, Palmview, Alton
+  '78576', // Peñitas
+  '78577', // Pharr
+  '78589', // San Juan
+  '78516', // Alamo
+  '78537', // Donna
+  '78596', '78599', // Weslaco
+  '78570', // Mercedes
+  '78543', // Elsa
+  '78538', // Edcouch, Monte Alto
+  '78562', // La Villa
+  '78549', // Hargill
+  '78558', // La Blanca
+  '78557', // Hidalgo
+  '78579', // Progreso
+]);
 
 const LABELS = {
-  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío incluido', localRgv: 'Entrega local gratis (Valle / RGV)' },
-  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', freeShipping: 'Free shipping', localRgv: 'Free local delivery (RGV)' },
+  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío gratis por temporada navideña', localRgv: 'Entrega local gratis (Peñitas a Mercedes)' },
+  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', freeShipping: 'Free holiday shipping', localRgv: 'Free local delivery (Peñitas to Mercedes)' },
 };
 
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
@@ -84,12 +117,17 @@ function validateItem(raw, lang) {
 
   if (product.coins) {
     const c = raw.coins;
-    if (!c || !COIN_PRESETS[c.preset]) fail('bad coin option');
-    const { q, d, n } = c.mix || {};
-    if (![q, d, n].every((x) => Number.isInteger(x) && x >= 0) || q + d + n !== 8) fail('coin columns must add up to 8');
-    const preset = PRESET_MIX[c.preset];
-    if (preset && (preset.q !== q || preset.d !== d || preset.n !== n)) fail('coin mix does not match option');
-    details.push(`${L.coins}: ${COIN_PRESETS[c.preset]} (${q}Q/${d}D/${n}N)`);
+    const preset = (c && Object.hasOwn(COIN_PRESETS, c.preset) && COIN_PRESETS[c.preset]) || fail('bad coin option');
+    const { keys, tag } = COIN_SETS[preset.cur];
+    const mix = c.mix && typeof c.mix === 'object' ? c.mix : fail('bad coin mix');
+    if (Object.keys(mix).some((k) => !keys.includes(k))) fail('bad coin mix');
+    const v = Object.fromEntries(keys.map((k) => [k, mix[k] ?? 0]));
+    if (!keys.every((k) => Number.isInteger(v[k]) && v[k] >= 0)) fail('bad coin mix');
+    const total = keys.reduce((s, k) => s + v[k], 0);
+    const need = preset.cur === 'usd' && v.q === total ? 7 : 8;
+    if (total !== need) fail(`coin columns must add up to ${need}`);
+    if (preset.mix && keys.some((k) => preset.mix[k] !== v[k])) fail('coin mix does not match option');
+    details.push(`${L.coins}: ${preset.name[lang]} (${keys.filter((k) => v[k]).map((k) => v[k] + tag[k]).join('/')})`);
   }
 
   const notes = String(raw.notes || '').replace(/\s+/g, ' ').trim().slice(0, 200);
@@ -180,8 +218,7 @@ async function quote(env, items, addr, lang) {
     if (!rates[service] || cents < rates[service].cents) rates[service] = { service, name: SERVICES[service], cents, days: r.estimated_days ?? null };
   }
   const list = Object.values(rates).sort((a, b) => a.cents - b.cents);
-  // Rio Grande Valley ZIPs (785xx): the shop delivers these by hand, free.
-  if (addr.zip.startsWith('785')) list.unshift({ service: 'local_rgv', name: LABELS[lang].localRgv, cents: 0, days: null });
+  if (LOCAL_ZIPS.has(addr.zip.slice(0, 5))) list.unshift({ service: 'local_rgv', name: LABELS[lang].localRgv, cents: 0, days: null });
   if (!list.length) fail('no rates for this address');
   return list;
 }

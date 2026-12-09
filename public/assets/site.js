@@ -14,14 +14,14 @@ document.documentElement.lang = LANG;
 
 const I18N = {
   es: {
-    'announce': 'Kit completo y fichero con envío incluido · Enviamos a todo EE. UU.',
+    'announce': '🎄 Temporada navideña: envío gratis en kits y ficheros hasta el 31 de dic.',
     'nav.home': 'Inicio', 'nav.products': 'Productos', 'nav.contact': 'Contacto',
     'title.home': 'Lotería Coqueta | Ficheros y kits de lotería',
     'title.products': 'Productos | Lotería Coqueta',
     'title.contact': 'Contacto | Lotería Coqueta',
 
     'price.tbd': 'Precio por confirmar',
-    'ship.included': 'Envío incluido',
+    'ship.included': 'Envío gratis hasta el 31 de dic. 🎄',
     'ship.tbd': 'Más envío',
     'price.from': 'Desde',
     'opt.size': 'Tamaño',
@@ -29,14 +29,14 @@ const I18N = {
     'cart.title': 'Tu pedido', 'cart.emptyTitle': 'Tu pedido está vacío',
     'cart.emptyBody': 'Elige un producto y personalízalo a tu gusto.',
     'cart.browse': 'Ver productos', 'cart.total': 'Total estimado',
-    'cart.note': 'Si tu pedido incluye un kit completo o un fichero, todo tu pedido se envía gratis. En el Valle (RGV) te lo entregamos gratis.',
+    'cart.note': 'Hasta el 31 de diciembre, si tu pedido incluye un kit completo o un fichero, todo tu pedido se envía gratis. Las piezas sueltas solas pagan envío, excepto con entrega local gratis de Peñitas a Mercedes.',
     'cart.view': 'Ver pedido',
     'cart.subtotal': 'Subtotal', 'cart.shipping': 'Envío',
     'ship.title': 'Envío', 'ship.intro': 'Escribe tu dirección para calcular el envío con USPS.',
     'ship.name': 'Nombre completo', 'ship.street1': 'Dirección', 'ship.street2': 'Apto, unidad (opcional)',
     'ship.city': 'Ciudad', 'ship.state': 'Estado', 'ship.zip': 'Código postal',
     'ship.calc': 'Calcular envío', 'ship.calcing': 'Calculando…', 'ship.choose': 'Elige tu envío:',
-    'ship.days': 'aprox. {n} días', 'ship.free': '✿ Envío gratis: tu pedido incluye un kit o fichero.',
+    'ship.days': 'aprox. {n} días', 'ship.free': '🎄 Envío gratis por temporada navideña: tu pedido incluye un kit o fichero.',
     'ship.freeShort': 'Gratis', 'ship.pending': 'Por calcular',
     'ship.needRate': 'Calcula y elige tu envío para continuar.',
     'ship.badAddress': 'No encontramos esa dirección. Revísala e intenta de nuevo.',
@@ -59,9 +59,13 @@ const I18N = {
     'opt.back': '← Todos los productos', 'opt.includes': 'Incluye',
     'opt.colorNote': 'Las fotos de color muestran el diseño Sakura. Todos los diseños vienen en los 8 colores.',
     'coins.label': 'Monedas', 'coins.mix': 'Mixto', 'coins.onlyQ': 'Solo quarters', 'coins.onlyD': 'Solo dimes',
+    'coins.usd': 'Dólares (EE. UU.)', 'coins.mxn': 'Pesos mexicanos', 'coins.pesos': 'Pesos MX',
+    'coins.q7': '7 columnas (los quarters son más grandes)', 'coins.mxnMix': '2 de cada: $1 · $2 · $5 · $10',
+    'coins.q7note': 'Solo quarters: caben 7 columnas porque son más grandes.',
+    'coins.p1': '$1 peso', 'coins.p2': '$2 pesos', 'coins.p5': '$5 pesos', 'coins.p10': '$10 pesos',
     'coins.onlyN': 'Solo nickels', 'coins.custom': 'Personalizado', 'coins.customNote': 'Tú eliges las 8 columnas',
     'coins.all8': 'Las 8 columnas', 'coins.left': 'Columnas por asignar: {n}',
-    'coins.done': '¡Listo! 8 de 8 columnas', 'coins.over': 'Son solo 8 columnas',
+    'coins.done': '¡Listo! {n} de {n} columnas', 'coins.over': 'Son solo 8 columnas',
     'coins.q': 'Quarters (25¢)', 'coins.d': 'Dimes (10¢)', 'coins.n': 'Nickels (5¢)',
     'coins.needs8': 'Asigna las 8 columnas del organizador para continuar.',
 
@@ -69,13 +73,13 @@ const I18N = {
     'hero.t1': 'La lotería de siempre,', 'hero.t2': 'bien coqueta.',
     'hero.body': 'Ficheros con organizador de monedas, fichas magnéticas y kits completos a juego. Elige tu diseño, tu color y cómo guardas tus monedas.',
     'hero.cta': 'Ver productos', 'hero.how': 'Cómo funciona', 'hero.colors': '8 colores disponibles',
-    'hero.cardPrice': '$69.99 USD · envío incluido',
-    'hero.rgv': '🚗 Entrega local gratis en el Valle (RGV)',
+    'hero.cardPrice': '$69.99 USD · envío gratis 🎄',
+    'hero.rgv': '🚗 Entrega local gratis de Peñitas a Mercedes (McAllen, Edinburg, Weslaco y más)',
     'home.kicker': '¡Corre y se va!', 'home.products': 'Nuestros productos', 'home.all': 'Ver todos los productos',
     'home.piecesTitle': 'También por pieza', 'home.piecesBody': 'Cada pieza del kit se vende por separado.',
     'how.title': 'Cómo funciona el fichero',
     'how.body': 'Todo en un solo bote: tus monedas arriba, tus fichas abajo y la palita siempre a la mano.',
-    'how.1t': 'Organizador de monedas', 'how.1b': '8 columnas: mixto (3 quarters, 3 dimes, 2 nickels), de una sola moneda o repartidas a tu gusto.',
+    'how.1t': 'Organizador de monedas', 'how.1b': '8 columnas: mixto (3 quarters, 3 dimes, 2 nickels), de una sola moneda o repartidas a tu gusto. También para pesos mexicanos.',
     'how.2t': 'Fichas magnéticas', 'how.2b': 'Debajo del organizador hay espacio para tus 100 fichas, listas para marcar tus cartas.',
     'how.3t': 'Palita magnética', 'how.3b': 'Sale de la base del bote y levanta las fichas de tu tabla en un solo movimiento.',
     'designs.title': 'Diseños', 'designs.body': 'Elige Sakura o Mandala en relieve, o liso. Todos vienen en los 8 colores, y vienen más diseños en camino.',
@@ -105,14 +109,14 @@ const I18N = {
     'msg.subjOrder': 'Pedido de {name}', 'msg.subjMsg': 'Mensaje de {name}',
   },
   en: {
-    'announce': 'Complete kit & fichero ship free · We ship anywhere in the US',
+    'announce': '🎄 Holiday season: free shipping on kits & ficheros through Dec 31',
     'nav.home': 'Home', 'nav.products': 'Shop', 'nav.contact': 'Contact',
     'title.home': 'Lotería Coqueta | Lotería ficheros and kits',
     'title.products': 'Shop | Lotería Coqueta',
     'title.contact': 'Contact | Lotería Coqueta',
 
     'price.tbd': 'Price coming soon',
-    'ship.included': 'Free shipping',
+    'ship.included': 'Free shipping through Dec 31 🎄',
     'ship.tbd': 'Plus shipping',
     'price.from': 'From',
     'opt.size': 'Size',
@@ -120,14 +124,14 @@ const I18N = {
     'cart.title': 'Your order', 'cart.emptyTitle': 'Your order is empty',
     'cart.emptyBody': 'Pick a product and make it yours.',
     'cart.browse': 'Shop products', 'cart.total': 'Estimated total',
-    'cart.note': 'If your order includes a complete kit or a fichero, your whole order ships free. In the Rio Grande Valley (RGV) we deliver for free.',
+    'cart.note': 'Through December 31, if your order includes a complete kit or a fichero, your whole order ships free. Loose pieces on their own pay shipping, unless you get free local delivery (Peñitas to Mercedes).',
     'cart.view': 'View order',
     'cart.subtotal': 'Subtotal', 'cart.shipping': 'Shipping',
     'ship.title': 'Shipping', 'ship.intro': 'Enter your address to get USPS shipping prices.',
     'ship.name': 'Full name', 'ship.street1': 'Street address', 'ship.street2': 'Apt, unit (optional)',
     'ship.city': 'City', 'ship.state': 'State', 'ship.zip': 'ZIP code',
     'ship.calc': 'Get shipping price', 'ship.calcing': 'Checking…', 'ship.choose': 'Choose shipping:',
-    'ship.days': 'about {n} days', 'ship.free': '✿ Free shipping: your order includes a kit or fichero.',
+    'ship.days': 'about {n} days', 'ship.free': '🎄 Free holiday shipping: your order includes a kit or fichero.',
     'ship.freeShort': 'Free', 'ship.pending': 'Not calculated yet',
     'ship.needRate': 'Get and choose a shipping option to continue.',
     'ship.badAddress': "We couldn't find that address. Please check it and try again.",
@@ -150,23 +154,27 @@ const I18N = {
     'opt.back': '← All products', 'opt.includes': "What's included",
     'opt.colorNote': 'Color photos show the Sakura design. Every design comes in all 8 colors.',
     'coins.label': 'Coins', 'coins.mix': 'Mixed', 'coins.onlyQ': 'Quarters only', 'coins.onlyD': 'Dimes only',
+    'coins.usd': 'US dollars', 'coins.mxn': 'Mexican pesos', 'coins.pesos': 'MX pesos',
+    'coins.q7': '7 columns (quarters are bigger)', 'coins.mxnMix': '2 of each: $1 · $2 · $5 · $10',
+    'coins.q7note': 'Quarters only: 7 columns fit because quarters are bigger.',
+    'coins.p1': '$1 peso', 'coins.p2': '$2 pesos', 'coins.p5': '$5 pesos', 'coins.p10': '$10 pesos',
     'coins.onlyN': 'Nickels only', 'coins.custom': 'Custom', 'coins.customNote': 'You pick all 8 columns',
     'coins.all8': 'All 8 columns', 'coins.left': 'Columns left to assign: {n}',
-    'coins.done': 'All set! 8 of 8 columns', 'coins.over': 'There are only 8 columns',
+    'coins.done': 'All set! {n} of {n} columns', 'coins.over': 'There are only 8 columns',
     'coins.q': 'Quarters (25¢)', 'coins.d': 'Dimes (10¢)', 'coins.n': 'Nickels (5¢)',
     'coins.needs8': 'Assign all 8 organizer columns to continue.',
 
     'hero.badge': '8 colors · Cute designs',
-    'hero.rgv': '🚗 Free local delivery in the Rio Grande Valley (RGV)',
+    'hero.rgv': '🚗 Free local delivery from Peñitas to Mercedes (McAllen, Edinburg, Weslaco and more)',
     'hero.t1': 'The lotería you love,', 'hero.t2': 'made coqueta.',
     'hero.body': 'Token canisters with coin organizers, magnetic tokens and full matching kits. Choose your design, your color and how you store your coins.',
     'hero.cta': 'Shop now', 'hero.how': 'How it works', 'hero.colors': '8 colors available',
-    'hero.cardPrice': '$69.99 USD · free shipping',
+    'hero.cardPrice': '$69.99 USD · free shipping 🎄',
     'home.kicker': '¡Corre y se va!', 'home.products': 'Our products', 'home.all': 'See all products',
     'home.piecesTitle': 'Also sold by the piece', 'home.piecesBody': 'Every piece in the kit is sold separately.',
     'how.title': 'How the fichero works',
     'how.body': 'All in one canister: coins on top, tokens below, and the scoop always within reach.',
-    'how.1t': 'Coin organizer', 'how.1b': '8 columns: mixed (3 quarters, 3 dimes, 2 nickels), a single coin type, or split your way.',
+    'how.1t': 'Coin organizer', 'how.1b': '8 columns: mixed (3 quarters, 3 dimes, 2 nickels), a single coin type, or split your way. Mexican pesos too.',
     'how.2t': 'Magnetic tokens', 'how.2b': 'Under the organizer there’s room for your 100 tokens, ready to mark your cards.',
     'how.3t': 'Magnetic scoop', 'how.3b': 'It slides out of the base and picks every token off your board in one sweep.',
     'designs.title': 'Designs', 'designs.body': 'Pick embossed Sakura or Mandala, or go plain. All come in the 8 colors, with more designs on the way.',
@@ -199,7 +207,7 @@ const I18N = {
 
 const t = (key, vars) => {
   let s = I18N[LANG][key] ?? I18N.es[key] ?? key;
-  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
   return s;
 };
 const L = (o) => (o == null || typeof o === 'string' ? o : o[LANG] ?? o.es);
@@ -242,16 +250,31 @@ const DESIGNS = [
   { id: 'liso', name: { es: 'Liso', en: 'Plain' }, note: { es: 'Limpio y sencillo, sin diseño', en: 'Clean and simple, no design' }, available: true },
 ];
 
-// 8 columns total. q = quarters, d = dimes, n = nickels.
+// The organizer has 8 columns, except quarters only: those are bigger, so 7 fit.
+// US: q = quarters, d = dimes, n = nickels. MX: p1/p2/p5/p10 = $1/$2/$5/$10 pesos.
+const COIN_SETS = {
+  usd: { label: 'coins.usd', coins: [['q', 'coins.q', '25¢'], ['d', 'coins.d', '10¢'], ['n', 'coins.n', '5¢']] },
+  mxn: { label: 'coins.mxn', coins: [['p1', 'coins.p1', '$1'], ['p2', 'coins.p2', '$2'], ['p5', 'coins.p5', '$5'], ['p10', 'coins.p10', '$10']] },
+};
 const COIN_PRESETS = [
-  { id: 'mixto', label: 'coins.mix', mix: { q: 3, d: 3, n: 2 } },
-  { id: 'quarters', label: 'coins.onlyQ', mix: { q: 8, d: 0, n: 0 } },
-  { id: 'dimes', label: 'coins.onlyD', mix: { q: 0, d: 8, n: 0 } },
-  { id: 'nickels', label: 'coins.onlyN', mix: { q: 0, d: 0, n: 8 } },
-  { id: 'custom', label: 'coins.custom' },
+  { id: 'mixto', cur: 'usd', label: 'coins.mix', mix: { q: 3, d: 3, n: 2 } },
+  { id: 'quarters', cur: 'usd', label: 'coins.onlyQ', mix: { q: 7, d: 0, n: 0 } },
+  { id: 'dimes', cur: 'usd', label: 'coins.onlyD', mix: { q: 0, d: 8, n: 0 } },
+  { id: 'nickels', cur: 'usd', label: 'coins.onlyN', mix: { q: 0, d: 0, n: 8 } },
+  { id: 'custom', cur: 'usd', label: 'coins.custom' },
+  { id: 'mixto-mxn', cur: 'mxn', label: 'coins.mix', mix: { p1: 2, p2: 2, p5: 2, p10: 2 } },
+  { id: 'custom-mxn', cur: 'mxn', label: 'coins.custom' },
 ];
-const mixText = (m) => [m.q && `${m.q} quarters`, m.d && `${m.d} dimes`, m.n && `${m.n} nickels`].filter(Boolean).join(' · ');
-const coinsText = (c) => `${t(COIN_PRESETS.find((p) => p.id === c.preset).label)} (${mixText(c.mix)})`;
+const coinPreset = (id) => COIN_PRESETS.find((p) => p.id === id) || COIN_PRESETS[0];
+const coinCols = (m) => (m.q > 0 && Object.entries(m).every(([k, v]) => k === 'q' || !v) ? 7 : 8);
+const mixValid = (m) => Object.values(m).reduce((a, b) => a + b, 0) === coinCols(m);
+const mixText = (m) => ('q' in m
+  ? [m.q && `${m.q} quarters`, m.d && `${m.d} dimes`, m.n && `${m.n} nickels`]
+  : COIN_SETS.mxn.coins.map(([k, , abbr]) => m[k] && `${m[k]}×${abbr}`)).filter(Boolean).join(' · ');
+const coinsText = (c) => {
+  const p = coinPreset(c.preset);
+  return `${p.cur === 'mxn' ? t('coins.pesos') + ' · ' : ''}${t(p.label)} (${mixText(c.mix)})`;
+};
 
 const PRODUCTS = [
   {
@@ -259,7 +282,7 @@ const PRODUCTS = [
     card: { es: 'El Kit Completo', en: 'The Complete Kit' },
     name: { es: 'Kit completo', en: 'Complete kit' },
     image: 'assets/kit-sakura-rosa.jpg',
-    short: { es: 'Las 7 piezas a juego para tu noche de lotería. Envío incluido.', en: 'All 7 matching pieces for lotería night. Free shipping.' },
+    short: { es: 'Las 7 piezas a juego para tu noche de lotería. Envío gratis por temporada navideña.', en: 'All 7 matching pieces for lotería night. Free holiday shipping.' },
     description: {
       es: 'Todo lo que necesitas para jugar con estilo, en un solo diseño y color: el fichero completo más las piezas a juego para tus cartas, tu bebida, tus botanas y tu bolsa.',
       en: 'Everything you need to play in style, in one design and color: the full fichero plus matching pieces for your cards, your drink, your snacks and your purse.',
@@ -275,7 +298,7 @@ const PRODUCTS = [
     card: { es: 'El Fichero', en: 'The Fichero' },
     name: { es: 'Fichero', en: 'Fichero (token canister)' },
     image: 'assets/fichero-sakura-mandala.jpg',
-    short: { es: 'Bote, 100 fichas, palita magnética y organizador de monedas. Envío incluido.', en: 'Canister, 100 tokens, magnetic scoop and coin organizer. Free shipping.' },
+    short: { es: 'Bote, 100 fichas, palita magnética y organizador de monedas. Envío gratis por temporada navideña.', en: 'Canister, 100 tokens, magnetic scoop and coin organizer. Free holiday shipping.' },
     description: {
       es: 'El corazón de la lotería coqueta. Un bote cilíndrico con organizador de monedas arriba y espacio abajo para tus fichas magnéticas. La palita magnética sale de la base y levanta las fichas sin batallar.',
       en: 'The heart of lotería coqueta. A canister with a coin organizer on top and room below for your magnetic tokens. The magnetic scoop slides out of the base and picks up tokens with no fuss.',
