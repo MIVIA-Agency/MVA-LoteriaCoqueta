@@ -23,6 +23,7 @@ const I18N = {
     'price.tbd': 'Precio por confirmar',
     'ship.included': 'Envío gratis hasta el 31 de dic. 🎄',
     'ship.tbd': 'Más envío',
+    'ship.toFree': 'Agrega {n} más y tu envío es gratis.',
     'price.from': 'Desde',
     'opt.size': 'Tamaño',
 
@@ -119,6 +120,7 @@ const I18N = {
     'price.tbd': 'Price coming soon',
     'ship.included': 'Free shipping through Dec 31 🎄',
     'ship.tbd': 'Plus shipping',
+    'ship.toFree': 'Add {n} more and shipping is free.',
     'price.from': 'From',
     'opt.size': 'Size',
 
@@ -252,7 +254,7 @@ const DESIGNS = [
   { id: 'liso', name: { es: 'Liso', en: 'Plain' }, note: { es: 'Limpio y sencillo, sin diseño', en: 'Clean and simple, no design' }, available: true },
 ];
 
-// The organizer has 8 columns, except quarters only or $10 pesos only: bigger coins, so 7 fit.
+// The organizer has 8 columns. Quarters only fits 7 (bigger coins), and 7 × $10 pesos fill it completely.
 // US: q = quarters, d = dimes, n = nickels. MX: p1/p2/p5/p10 = $1/$2/$5/$10 pesos.
 const COIN_SETS = {
   usd: { label: 'coins.usd', coins: [['q', 'coins.q', '25¢'], ['d', 'coins.d', '10¢'], ['n', 'coins.n', '5¢']] },
@@ -268,8 +270,7 @@ const COIN_PRESETS = [
   { id: 'custom-mxn', cur: 'mxn', label: 'coins.custom' },
 ];
 const coinPreset = (id) => COIN_PRESETS.find((p) => p.id === id) || COIN_PRESETS[0];
-const BIG_COINS = ['q', 'p10'];
-const coinCols = (m) => (BIG_COINS.some((big) => m[big] > 0 && Object.entries(m).every(([k, v]) => k === big || !v)) ? 7 : 8);
+const coinCols = (m) => ((m.q > 0 && Object.entries(m).every(([k, v]) => k === 'q' || !v)) || (m.p10 ?? 0) >= 7 ? 7 : 8);
 const mixValid = (m) => Object.values(m).reduce((a, b) => a + b, 0) === coinCols(m);
 const mixText = (m) => ('q' in m
   ? [m.q && `${m.q} quarters`, m.d && `${m.d} dimes`, m.n && `${m.n} nickels`]
@@ -356,6 +357,32 @@ const PRODUCTS = [
     description: { es: 'Llavero abre latas a juego: ábrete la soda sin lastimarte las uñas y tráelo siempre con tus llaves.', en: 'A matching keychain can opener: open your soda without ruining your nails and keep it on your keys.' },
   },
 ];
+
+// Shipping promo. Through Dec 31 2026 (Texas time): any order with a kit or fichero ships free.
+// From Jan 1 2027: free shipping on orders of $65 or more. The worker applies the same rule.
+const HOLIDAY_ENDS = Date.parse('2027-01-01T06:00:00Z');
+const FREE_SHIP_MIN = 65;
+const HOLIDAY = Date.now() < HOLIDAY_ENDS;
+if (!HOLIDAY) {
+  Object.assign(I18N.es, {
+    'announce': 'Envío gratis en pedidos de $65 o más · Enviamos a todo EE. UU.',
+    'ship.included': 'Envío gratis', 'ship.tbd': 'Envío gratis en pedidos de $65 o más',
+    'hero.cardPrice': '$69.99 USD · envío gratis',
+    'cart.note': 'Envío gratis en pedidos de $65 o más. De Peñitas a Mercedes te lo llevamos nosotros, más rápido.',
+    'ship.free': '✿ Envío gratis: tu pedido es de $65 o más.',
+  });
+  Object.assign(I18N.en, {
+    'announce': 'Free shipping on orders of $65 or more · We ship anywhere in the US',
+    'ship.included': 'Free shipping', 'ship.tbd': 'Free shipping on orders of $65+',
+    'hero.cardPrice': '$69.99 USD · free shipping',
+    'cart.note': 'Free shipping on orders of $65 or more. From Peñitas to Mercedes we deliver it ourselves, faster.',
+    'ship.free': '✿ Free shipping: your order is $65 or more.',
+  });
+  const kit = PRODUCTS.find((p) => p.id === 'kit-completo'), fichero = PRODUCTS.find((p) => p.id === 'fichero');
+  kit.short = { es: 'Las 7 piezas a juego para tu noche de lotería. Envío gratis.', en: 'All 7 matching pieces for lotería night. Free shipping.' };
+  fichero.short = { es: 'Bote, 100 fichas, palita magnética y organizador de monedas.', en: 'Canister, 100 tokens, magnetic scoop and coin organizer.' };
+  for (const p of PRODUCTS) p.shipIncluded = (p.price ?? 0) >= FREE_SHIP_MIN;
+}
 
 const money = (n) => (n == null ? t('price.tbd') : '$' + (Number.isInteger(Math.round(n * 100) / 100) ? Math.round(n) : n.toFixed(2)) + ' USD');
 const availableSizes = (p) => (p.sizes || []).filter((s) => s.available !== false);
@@ -610,7 +637,11 @@ function renderCartDrawerShell() {
 
 /* ---------- Shipping (server: src/worker.js → POST /api/shipping-rates) ---------- */
 // Orders with a kit or fichero ship free; otherwise the customer quotes USPS with their address.
-const needsShipping = () => { const items = Cart.get(); return items.length > 0 && !items.some((i) => productById(i.productId).shipIncluded); };
+const needsShipping = () => {
+  const items = Cart.get();
+  if (!items.length) return false;
+  return HOLIDAY ? !items.some((i) => productById(i.productId).shipIncluded) : Cart.total() < FREE_SHIP_MIN;
+};
 const cartSignature = () => Cart.get().map((i) => `${i.productId}:${i.size || ''}:${i.qty}`).sort().join(',');
 const SHIP_KEY = 'lc_ship_v1';
 const Ship = Object.assign({ address: {}, rates: null, service: null, sig: '' }, JSON.parse(sessionStorage.getItem(SHIP_KEY) || '{}'));
@@ -641,6 +672,7 @@ function renderShipping() {
     <div class="py-5 space-y-3">
       <p class="font-display text-lg text-plum">${t('ship.title')}</p>
       <p class="text-xs text-plum/70 -mt-2">${t('ship.intro')}</p>
+      ${HOLIDAY ? '' : `<p class="text-sm text-plum bg-blush/40 rounded-xl p-3">${t('ship.toFree', { n: money(FREE_SHIP_MIN - sub) })}</p>`}
       ${field('name', 'name')}
       ${field('address-line1', 'street1')}
       ${field('address-line2', 'street2')}

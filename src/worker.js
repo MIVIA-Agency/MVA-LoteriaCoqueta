@@ -48,7 +48,7 @@ const COLORS = {
   'amarillo': { es: 'Amarillo', en: 'Yellow' },
   'azul': { es: 'Azul', en: 'Blue' },
 };
-// Coin organizer: 8 columns, except quarters only or $10 pesos only (bigger coins), which fit 7.
+// Coin organizer: 8 columns. Quarters only fits 7 (bigger coins), and 7 × $10 pesos fill it completely.
 const COIN_SETS = {
   usd: { keys: ['q', 'd', 'n'], tag: { q: 'Q', d: 'D', n: 'N' } },
   mxn: { keys: ['p1', 'p2', 'p5', 'p10'], tag: { p1: '×$1', p2: '×$2', p5: '×$5', p10: '×$10' } },
@@ -84,9 +84,12 @@ const LOCAL_ZIPS = new Set([
   '78579', // Progreso
 ]);
 
+const HOLIDAY_ENDS = Date.parse('2027-01-01T06:00:00Z');
+const FREE_SHIP_MIN_CENTS = 6500;
+
 const LABELS = {
-  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío gratis por temporada navideña', localRgv: 'Entrega local, más rápida (Peñitas a Mercedes)', prep: 'Tu pedido se prepara en 3–5 días hábiles y luego se envía.' },
-  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', freeShipping: 'Free holiday shipping', localRgv: 'Local delivery, faster (Peñitas to Mercedes)', prep: 'Your order is ready in 3–5 business days, then it ships.' },
+  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío gratis por temporada navideña', freeShipping2027: 'Envío gratis (pedido de $65 o más)', localRgv: 'Entrega local, más rápida (Peñitas a Mercedes)', prep: 'Tu pedido se prepara en 3–5 días hábiles y luego se envía.' },
+  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', freeShipping: 'Free holiday shipping', freeShipping2027: 'Free shipping (order of $65+)', localRgv: 'Local delivery, faster (Peñitas to Mercedes)', prep: 'Your order is ready in 3–5 business days, then it ships.' },
 };
 
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
@@ -124,7 +127,7 @@ function validateItem(raw, lang) {
     const v = Object.fromEntries(keys.map((k) => [k, mix[k] ?? 0]));
     if (!keys.every((k) => Number.isInteger(v[k]) && v[k] >= 0)) fail('bad coin mix');
     const total = keys.reduce((s, k) => s + v[k], 0);
-    const need = (v.q ?? 0) === total || (v.p10 ?? 0) === total ? 7 : 8;
+    const need = (total > 0 && (v.q ?? 0) === total) || (v.p10 ?? 0) >= 7 ? 7 : 8;
     if (total !== need) fail(`coin columns must add up to ${need}`);
     if (preset.mix && keys.some((k) => preset.mix[k] !== v[k])) fail('coin mix does not match option');
     details.push(`${L.coins}: ${preset.name[lang]} (${keys.filter((k) => v[k]).map((k) => v[k] + tag[k]).join('/')})`);
@@ -141,8 +144,10 @@ export function validateCart(body) {
   const rawItems = Array.isArray(body?.items) ? body.items : fail('no items');
   if (!rawItems.length || rawItems.length > 30) fail('bad item count');
   const items = rawItems.map((i) => validateItem(i, lang));
-  // A kit or fichero in the order makes the whole order ship free.
-  const needsShipping = !items.some((i) => i.freeShipping);
+  // Through Dec 31 2026 (Texas time) a kit or fichero makes the whole order ship free;
+  // from Jan 1 2027 orders of $65 or more ship free. The site shows the same rule.
+  const subtotal = items.reduce((s, i) => s + i.cents * i.qty, 0);
+  const needsShipping = Date.now() < HOLIDAY_ENDS ? !items.some((i) => i.freeShipping) : subtotal < FREE_SHIP_MIN_CENTS;
   return { lang, items, needsShipping };
 }
 
@@ -267,7 +272,7 @@ export function buildCheckoutParams(cart, origin, shipping) {
   } else {
     p.set('shipping_address_collection[allowed_countries][0]', 'US');
     p.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', '0');
-    p.set('shipping_options[0][shipping_rate_data][display_name]', L.freeShipping);
+    p.set('shipping_options[0][shipping_rate_data][display_name]', Date.now() < HOLIDAY_ENDS ? L.freeShipping : L.freeShipping2027);
   }
   return p;
 }
