@@ -62,7 +62,7 @@ const I18N = {
     'coins.label': 'Monedas', 'coins.mix': 'Mixto', 'coins.onlyQ': 'Solo quarters', 'coins.onlyD': 'Solo dimes',
     'coins.usd': 'Dólares (EE. UU.)', 'coins.mxn': 'Pesos mexicanos', 'coins.pesos': 'Pesos MX',
     'coins.q7': '7 columnas (los quarters son más grandes)', 'coins.mxnMix': '2 de cada: $1 · $2 · $5 · $10',
-    'coins.q7note': 'Solo quarters: caben 7 columnas porque son más grandes.',
+    'coins.q7note': 'Una sola moneda grande: caben 7 columnas.',
     'coins.p1': '$1 peso', 'coins.p2': '$2 pesos', 'coins.p5': '$5 pesos', 'coins.p10': '$10 pesos',
     'coins.onlyN': 'Solo nickels', 'coins.custom': 'Personalizado', 'coins.customNote': 'Tú eliges las 8 columnas',
     'coins.all8': 'Las 8 columnas', 'coins.left': 'Columnas por asignar: {n}',
@@ -158,7 +158,7 @@ const I18N = {
     'coins.label': 'Coins', 'coins.mix': 'Mixed', 'coins.onlyQ': 'Quarters only', 'coins.onlyD': 'Dimes only',
     'coins.usd': 'US dollars', 'coins.mxn': 'Mexican pesos', 'coins.pesos': 'MX pesos',
     'coins.q7': '7 columns (quarters are bigger)', 'coins.mxnMix': '2 of each: $1 · $2 · $5 · $10',
-    'coins.q7note': 'Quarters only: 7 columns fit because quarters are bigger.',
+    'coins.q7note': 'One big coin only: 7 columns fit.',
     'coins.p1': '$1 peso', 'coins.p2': '$2 pesos', 'coins.p5': '$5 pesos', 'coins.p10': '$10 pesos',
     'coins.onlyN': 'Nickels only', 'coins.custom': 'Custom', 'coins.customNote': 'You pick all 8 columns',
     'coins.all8': 'All 8 columns', 'coins.left': 'Columns left to assign: {n}',
@@ -252,7 +252,7 @@ const DESIGNS = [
   { id: 'liso', name: { es: 'Liso', en: 'Plain' }, note: { es: 'Limpio y sencillo, sin diseño', en: 'Clean and simple, no design' }, available: true },
 ];
 
-// The organizer has 8 columns, except quarters only: those are bigger, so 7 fit.
+// The organizer has 8 columns, except quarters only or $10 pesos only: bigger coins, so 7 fit.
 // US: q = quarters, d = dimes, n = nickels. MX: p1/p2/p5/p10 = $1/$2/$5/$10 pesos.
 const COIN_SETS = {
   usd: { label: 'coins.usd', coins: [['q', 'coins.q', '25¢'], ['d', 'coins.d', '10¢'], ['n', 'coins.n', '5¢']] },
@@ -268,7 +268,8 @@ const COIN_PRESETS = [
   { id: 'custom-mxn', cur: 'mxn', label: 'coins.custom' },
 ];
 const coinPreset = (id) => COIN_PRESETS.find((p) => p.id === id) || COIN_PRESETS[0];
-const coinCols = (m) => (m.q > 0 && Object.entries(m).every(([k, v]) => k === 'q' || !v) ? 7 : 8);
+const BIG_COINS = ['q', 'p10'];
+const coinCols = (m) => (BIG_COINS.some((big) => m[big] > 0 && Object.entries(m).every(([k, v]) => k === big || !v)) ? 7 : 8);
 const mixValid = (m) => Object.values(m).reduce((a, b) => a + b, 0) === coinCols(m);
 const mixText = (m) => ('q' in m
   ? [m.q && `${m.q} quarters`, m.d && `${m.d} dimes`, m.n && `${m.n} nickels`]

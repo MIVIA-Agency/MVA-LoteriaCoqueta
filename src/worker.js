@@ -48,7 +48,7 @@ const COLORS = {
   'amarillo': { es: 'Amarillo', en: 'Yellow' },
   'azul': { es: 'Azul', en: 'Blue' },
 };
-// Coin organizer: 8 columns, except quarters only (bigger coins), which fits 7.
+// Coin organizer: 8 columns, except quarters only or $10 pesos only (bigger coins), which fit 7.
 const COIN_SETS = {
   usd: { keys: ['q', 'd', 'n'], tag: { q: 'Q', d: 'D', n: 'N' } },
   mxn: { keys: ['p1', 'p2', 'p5', 'p10'], tag: { p1: '×$1', p2: '×$2', p5: '×$5', p10: '×$10' } },
@@ -124,7 +124,7 @@ function validateItem(raw, lang) {
     const v = Object.fromEntries(keys.map((k) => [k, mix[k] ?? 0]));
     if (!keys.every((k) => Number.isInteger(v[k]) && v[k] >= 0)) fail('bad coin mix');
     const total = keys.reduce((s, k) => s + v[k], 0);
-    const need = preset.cur === 'usd' && v.q === total ? 7 : 8;
+    const need = (v.q ?? 0) === total || (v.p10 ?? 0) === total ? 7 : 8;
     if (total !== need) fail(`coin columns must add up to ${need}`);
     if (preset.mix && keys.some((k) => preset.mix[k] !== v[k])) fail('coin mix does not match option');
     details.push(`${L.coins}: ${preset.name[lang]} (${keys.filter((k) => v[k]).map((k) => v[k] + tag[k]).join('/')})`);
