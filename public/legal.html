@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legal | Lotería Coqueta</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/tailwind.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="" data-title="legal.title">
+  <div id="site-header"></div>
+
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-12">
+    <h1 class="font-display text-4xl text-plum font-semibold" data-i18n="legal.heading"></h1>
+    <p class="mt-2 text-sm text-plum/60" data-i18n="legal.updated"></p>
+
+    <nav class="mt-6 flex flex-wrap gap-2 text-sm" aria-label="Legal">
+      <a href="#privacidad" class="btn-ghost !py-1.5 !px-4" data-i18n="legal.privacy"></a>
+      <a href="#terminos" class="btn-ghost !py-1.5 !px-4" data-i18n="legal.terms"></a>
+      <a href="#envios" class="btn-ghost !py-1.5 !px-4" data-i18n="legal.shipping"></a>
+      <a href="#devoluciones" class="btn-ghost !py-1.5 !px-4" data-i18n="legal.returns"></a>
+    </nav>
+
+    <div class="legal mt-10 space-y-14">
+      <section id="privacidad" class="scroll-mt-24"><h2 data-i18n="legal.privacy"></h2><div data-i18n="legal.privacyBody"></div></section>
+      <section id="terminos" class="scroll-mt-24"><h2 data-i18n="legal.terms"></h2><div data-i18n="legal.termsBody"></div></section>
+      <section id="envios" class="scroll-mt-24"><h2 data-i18n="legal.shipping"></h2><div data-i18n="legal.shippingBody"></div></section>
+      <section id="devoluciones" class="scroll-mt-24"><h2 data-i18n="legal.returns"></h2><div data-i18n="legal.returnsBody"></div></section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/site.js"></script>
+  <script>
+    const contact = `<a href="mailto:${CONFIG.email}">${CONFIG.email}</a> · WhatsApp <a href="${waLink('')}" target="_blank" rel="noopener">${CONFIG.whatsappDisplay}</a>`;
+
+    Object.assign(I18N.es, {
+      'legal.title': 'Legal | Lotería Coqueta',
+      'legal.heading': 'Políticas de la tienda',
+      'legal.updated': 'Última actualización: 9 de diciembre de 2026',
+      'legal.privacyBody': `
+        <p>En Lotería Coqueta («nosotros») cuidamos tu información. Esto es lo que recopilamos y para qué.</p>
+        <h3>Qué información recopilamos</h3>
+        <ul>
+          <li><b>Datos de tu pedido:</b> nombre, correo, teléfono, dirección de envío y los productos que eliges.</li>
+          <li><b>Datos de pago:</b> los procesa <b>Stripe</b>. Nosotros nunca vemos ni guardamos el número completo de tu tarjeta.</li>
+          <li><b>Tu carrito:</b> se guarda solo en tu navegador (almacenamiento local), no en nuestros servidores.</li>
+          <li><b>Mensajes:</b> si nos escribes por WhatsApp o correo, guardamos la conversación para atender tu pedido.</li>
+        </ul>
+        <h3>Para qué la usamos</h3>
+        <ul>
+          <li>Preparar, enviar o entregar tu pedido y mandarte el número de rastreo.</li>
+          <li>Calcular el costo de envío: tu dirección se envía a <b>Shippo</b> para obtener tarifas de USPS.</li>
+          <li>Responder tus preguntas y atender cambios o problemas con tu pedido.</li>
+        </ul>
+        <p>No usamos cookies de rastreo ni publicidad en este sitio, y <b>no vendemos ni rentamos tu información</b>. Solo la compartimos con los servicios necesarios para operar la tienda: Stripe (pagos), Shippo y USPS (envíos) y Cloudflare (alojamiento del sitio).</p>
+        <h3>Tus opciones</h3>
+        <p>Puedes pedirnos ver, corregir o borrar tu información en cualquier momento. Guardamos los registros de pedidos el tiempo que lo exijan las leyes fiscales. Este sitio no está dirigido a menores de 13 años.</p>
+        <p>Contacto: ${contact}</p>`,
+      'legal.termsBody': `
+        <p>Al hacer un pedido en loteriacoqueta.com aceptas estos términos.</p>
+        <h3>Pedidos y precios</h3>
+        <ul>
+          <li>Los precios están en dólares estadounidenses (USD). Solo vendemos y enviamos dentro de Estados Unidos.</li>
+          <li>Tu pedido queda confirmado cuando se completa el pago. Si por algún motivo no podemos surtirlo, te avisamos y te reembolsamos el total.</li>
+          <li>Podemos cambiar precios y productos en cualquier momento; el precio que pagas es el que viste al pagar.</li>
+        </ul>
+        <h3>Productos hechos por pedido</h3>
+        <ul>
+          <li>Cada pieza se prepara por pedido en el diseño, color y organizador de monedas que eliges, en <b>3 a 5 días hábiles</b>.</li>
+          <li>Los colores pueden variar un poco de las fotos según tu pantalla. Puede haber pequeñas variaciones de textura entre piezas.</li>
+          <li>Las medidas que publicamos son aproximadas.</li>
+        </ul>
+        <h3>Cuidado y seguridad</h3>
+        <ul>
+          <li><b>Contiene piezas pequeñas e imanes.</b> No es un juguete: mantén las fichas y la palita magnética fuera del alcance de niños pequeños y mascotas. Si alguien traga un imán, busca atención médica de inmediato.</li>
+          <li>Lava a mano con agua tibia (no caliente). No uses lavaplatos ni microondas, y no lo dejes en un carro caliente o al sol directo: el calor puede deformar las piezas.</li>
+        </ul>
+        <h3>Responsabilidad</h3>
+        <p>Nuestros productos son accesorios para jugar a la lotería tradicional; no vendemos boletos ni juegos de azar. En la medida que lo permita la ley, nuestra responsabilidad por cualquier pedido se limita al monto que pagaste por él. Estos términos se rigen por las leyes del estado de Texas.</p>
+        <p>Contacto: ${contact}</p>`,
+      'legal.shippingBody': `
+        <ul>
+          <li><b>Tiempo de preparación:</b> 3 a 5 días hábiles desde tu pago. Luego se envía.</li>
+          <li><b>Envío por USPS</b> a cualquier dirección de Estados Unidos. Al pagar eliges el servicio y ves el tiempo estimado en camino. Cuando sale tu pedido te mandamos el número de rastreo.</li>
+          <li><b>Envío gratis:</b> hasta el 31 de diciembre de 2026, todo pedido que incluya un kit completo o un fichero se envía gratis. Desde el 1 de enero de 2027, el envío es gratis en pedidos de $65 o más. Los demás pedidos pagan la tarifa de USPS que ves al pagar.</li>
+          <li><b>Entrega local:</b> de Peñitas a Mercedes (McAllen, Edinburg, Mission, Pharr, Weslaco y alrededores) te lo podemos llevar nosotros, más rápido. Te contactamos por teléfono para coordinar.</li>
+          <li><b>Dirección correcta:</b> revisa tu dirección antes de pagar. Si un paquete regresa por una dirección incorrecta, el reenvío corre por tu cuenta.</li>
+          <li><b>Paquetes perdidos o retrasados:</b> si el rastreo no se mueve en 10 días hábiles, escríbenos y te ayudamos con USPS. Si se confirma que se perdió, te mandamos uno nuevo o te reembolsamos.</li>
+        </ul>`,
+      'legal.returnsBody': `
+        <p>Como cada pedido se hace a tu gusto, <b>no aceptamos devoluciones ni cambios por cambio de opinión</b>, pero siempre respondemos si algo sale mal.</p>
+        <ul>
+          <li><b>Llegó dañado, con defecto o equivocado:</b> escríbenos dentro de los <b>7 días</b> después de recibirlo, con fotos del producto y del paquete. Te mandamos un reemplazo sin costo o, si no es posible, te reembolsamos esa pieza. No necesitas regresar nada a menos que te lo pidamos.</li>
+          <li><b>Cancelaciones:</b> puedes cancelar con reembolso completo dentro de las <b>24 horas</b> después de pagar, o mientras no hayamos empezado a preparar tu pedido.</li>
+          <li><b>Reembolsos:</b> se hacen al mismo método de pago. Según tu banco, pueden tardar de 5 a 10 días hábiles en aparecer.</li>
+        </ul>
+        <p>Contacto: ${contact}</p>`,
+    });
+
+    Object.assign(I18N.en, {
+      'legal.title': 'Legal | Lotería Coqueta',
+      'legal.heading': 'Shop policies',
+      'legal.updated': 'Last updated: December 9, 2026',
+      'legal.privacyBody': `
+        <p>At Lotería Coqueta ("we") we take care of your information. Here is what we collect and why.</p>
+        <h3>What we collect</h3>
+        <ul>
+          <li><b>Order details:</b> name, email, phone, shipping address and the products you choose.</li>
+          <li><b>Payment details:</b> processed by <b>Stripe</b>. We never see or store your full card number.</li>
+          <li><b>Your cart:</b> saved only in your browser (local storage), not on our servers.</li>
+          <li><b>Messages:</b> if you write to us on WhatsApp or by email, we keep the conversation to handle your order.</li>
+        </ul>
+        <h3>How we use it</h3>
+        <ul>
+          <li>To make, ship or deliver your order and send you tracking.</li>
+          <li>To calculate shipping: your address is sent to <b>Shippo</b> to get USPS rates.</li>
+          <li>To answer your questions and handle changes or problems with your order.</li>
+        </ul>
+        <p>We don't use tracking or advertising cookies on this site, and <b>we never sell or rent your information</b>. We only share it with the services needed to run the shop: Stripe (payments), Shippo and USPS (shipping) and Cloudflare (website hosting).</p>
+        <h3>Your choices</h3>
+        <p>You can ask us to see, correct or delete your information at any time. We keep order records as long as tax laws require. This site is not directed to children under 13.</p>
+        <p>Contact: ${contact}</p>`,
+      'legal.termsBody': `
+        <p>By placing an order on loteriacoqueta.com you agree to these terms.</p>
+        <h3>Orders and prices</h3>
+        <ul>
+          <li>Prices are in US dollars (USD). We only sell and ship within the United States.</li>
+          <li>Your order is confirmed once payment is complete. If for any reason we can't fill it, we'll let you know and refund you in full.</li>
+          <li>We may change prices and products at any time; you pay the price you saw at checkout.</li>
+        </ul>
+        <h3>Made to order</h3>
+        <ul>
+          <li>Every piece is made to order in the design, color and coin organizer you choose, in <b>3 to 5 business days</b>.</li>
+          <li>Colors may look slightly different from the photos depending on your screen. Small texture variations between pieces are normal.</li>
+          <li>Listed dimensions are approximate.</li>
+        </ul>
+        <h3>Care and safety</h3>
+        <ul>
+          <li><b>Contains small parts and magnets.</b> Not a toy: keep tokens and the magnetic scoop away from young children and pets. If a magnet is swallowed, get medical help right away.</li>
+          <li>Hand wash with warm (not hot) water. No dishwasher or microwave, and don't leave it in a hot car or direct sun: heat can warp the pieces.</li>
+        </ul>
+        <h3>Liability</h3>
+        <p>Our products are accessories for playing traditional lotería; we don't sell tickets or games of chance. To the extent allowed by law, our liability for any order is limited to the amount you paid for it. These terms are governed by the laws of the State of Texas.</p>
+        <p>Contact: ${contact}</p>`,
+      'legal.shippingBody': `
+        <ul>
+          <li><b>Preparation time:</b> 3 to 5 business days after payment, then it ships.</li>
+          <li><b>USPS shipping</b> to any US address. At checkout you pick the service and see the estimated time in transit. We send you tracking when your order ships.</li>
+          <li><b>Free shipping:</b> through December 31, 2026, any order that includes a complete kit or a fichero ships free. From January 1, 2027, shipping is free on orders of $65 or more. Other orders pay the USPS rate shown at checkout.</li>
+          <li><b>Local delivery:</b> from Peñitas to Mercedes (McAllen, Edinburg, Mission, Pharr, Weslaco and nearby) we can deliver it ourselves, faster. We'll call or text to coordinate.</li>
+          <li><b>Correct address:</b> please check your address before paying. If a package comes back because of a wrong address, reshipping is at your cost.</li>
+          <li><b>Lost or delayed packages:</b> if tracking hasn't moved in 10 business days, message us and we'll help with USPS. If it's confirmed lost, we'll send a new one or refund you.</li>
+        </ul>`,
+      'legal.returnsBody': `
+        <p>Because every order is made the way you chose it, <b>we don't accept returns or exchanges for change of mind</b>, but we'll always make it right if something goes wrong.</p>
+        <ul>
+          <li><b>Arrived damaged, defective or wrong:</b> message us within <b>7 days</b> of receiving it, with photos of the item and the package. We'll send a free replacement or, if that's not possible, refund that piece. You don't need to send anything back unless we ask.</li>
+          <li><b>Cancellations:</b> you can cancel for a full refund within <b>24 hours</b> of paying, or as long as we haven't started making your order.</li>
+          <li><b>Refunds:</b> go back to the original payment method. Depending on your bank, they can take 5 to 10 business days to show up.</li>
+        </ul>
+        <p>Contact: ${contact}</p>`,
+    });
+    // The text is filled in by script, so jump to the linked section once it is there.
+    window.addEventListener('load', () => { if (location.hash) document.querySelector(location.hash)?.scrollIntoView(); });
+  </script>
+</body>
+</html>

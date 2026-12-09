@@ -47,6 +47,8 @@ const I18N = {
     'opt.dims': 'Medidas', 'size.soon': 'Próximamente',
     'cart.send': 'Pagar ahora', 'cart.orWa': 'Prefiero pedir por WhatsApp',
     'cart.methods': 'Tarjeta · Apple Pay · Google Pay · Cash App Pay',
+    'cart.terms': 'Al pagar aceptas nuestros <a href="legal.html#terminos" class="underline">Términos</a> y la política de <a href="legal.html#devoluciones" class="underline">Devoluciones</a>.',
+    'legal.privacy': 'Privacidad', 'legal.terms': 'Términos de venta', 'legal.shipping': 'Envíos', 'legal.returns': 'Devoluciones y reembolsos',
     'cart.paying': 'Abriendo el pago…',
     'cart.payError': 'El pago en línea no está disponible en este momento. Envía tu pedido por WhatsApp y te mandamos el link de pago.', 'cart.remove': 'Quitar',
     'cart.tbd': '+ {n} artículo(s) con precio por confirmar',
@@ -144,6 +146,8 @@ const I18N = {
     'opt.dims': 'Dimensions', 'size.soon': 'Coming soon',
     'cart.send': 'Pay now', 'cart.orWa': "I'd rather order on WhatsApp",
     'cart.methods': 'Card · Apple Pay · Google Pay · Cash App Pay',
+    'cart.terms': 'By paying you agree to our <a href="legal.html#terminos" class="underline">Terms</a> and <a href="legal.html#devoluciones" class="underline">Returns</a> policy.',
+    'legal.privacy': 'Privacy', 'legal.terms': 'Terms of sale', 'legal.shipping': 'Shipping', 'legal.returns': 'Returns & refunds',
     'cart.paying': 'Opening checkout…',
     'cart.payError': "Online payment isn't available right now. Send your order on WhatsApp and we'll text you a payment link.", 'cart.remove': 'Remove',
     'cart.tbd': '+ {n} item(s) with price to be confirmed',
@@ -543,6 +547,9 @@ function renderFooter() {
         </ul>
       </div>
     </div>
+    <nav class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-cream/75 px-6 pb-4" aria-label="Legal">
+      ${[['privacidad', 'legal.privacy'], ['terminos', 'legal.terms'], ['envios', 'legal.shipping'], ['devoluciones', 'legal.returns']].map(([id, k]) => `<a class="hover:text-blush underline-offset-2 hover:underline" href="legal.html#${id}">${t(k)}</a>`).join('')}
+    </nav>
     <p class="text-center text-xs text-cream/60 pb-8">© ${new Date().getFullYear()} Lotería Coqueta</p>
   </footer>`;
 }
@@ -633,6 +640,7 @@ function renderCartDrawerShell() {
   document.getElementById('cart-send').textContent = t('cart.send');
   document.getElementById('cart-wa').textContent = t('cart.orWa');
   document.getElementById('cart-methods').textContent = t('cart.methods');
+  document.getElementById('cart-terms').innerHTML = t('cart.terms');
 }
 
 /* ---------- Shipping (server: src/worker.js → POST /api/shipping-rates) ---------- */
@@ -784,6 +792,7 @@ function mountCartDrawer() {
       <p id="cart-note" class="text-xs text-plum/70"></p>
       <button type="button" id="cart-send" class="btn-primary w-full justify-center"></button>
       <p id="cart-methods" class="text-[11px] text-center text-plum/60 tracking-wide"></p>
+      <p id="cart-terms" class="text-[11px] text-center text-plum/60"></p>
       <p id="cart-error" class="hidden text-sm text-rose bg-blush/40 rounded-xl p-3" role="alert"></p>
       <a id="cart-wa" href="contacto.html#pedido" class="block text-center text-sm font-semibold text-plum underline underline-offset-4 hover:text-rose"></a>
     </div>

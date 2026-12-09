@@ -57,3 +57,11 @@ body { background: #FFF7EF; color: #5A1530; font-family: 'DM Sans', system-ui, s
 .coin-cols span.p5 { background: #C9195C; border: 0; color: #fff; }
 .coin-cols span.p10 { background: #5A1530; border: 0; color: #fff; }
 .coin-dot-p1 { background: #F8CADA; } .coin-dot-p2 { background: #D9A441; } .coin-dot-p5 { background: #C9195C; } .coin-dot-p10 { background: #5A1530; }
+
+/* Legal page */
+.legal h2 { font-family: 'Fraunces', serif; font-size: 1.75rem; font-weight: 600; color: #5A1530; margin-bottom: .75rem; }
+.legal h3 { font-weight: 700; color: #5A1530; margin: 1.25rem 0 .4rem; }
+.legal p, .legal li { color: rgba(90,21,48,.85); line-height: 1.65; }
+.legal p { margin-bottom: .75rem; }
+.legal ul { list-style: disc; padding-left: 1.25rem; display: grid; gap: .5rem; margin-bottom: .75rem; }
+.legal a { color: #C9195C; text-decoration: underline; text-underline-offset: 2px; }
