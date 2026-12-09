@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productos | Lotería Coqueta</title>
+  <meta name="description" content="Kit completo, fichero y piezas sueltas de lotería. Personaliza diseño, color y organizador de monedas.">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/tailwind.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="productos" data-title="title.products">
+  <div id="site-header"></div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-12">
+    <div class="text-center mb-12">
+      <p class="font-script text-rose text-3xl" data-i18n="shop.kicker"></p>
+      <h1 class="font-display text-5xl text-plum font-semibold mt-1" data-i18n="shop.title"></h1>
+      <p class="mt-4 text-plum/75 max-w-xl mx-auto" data-i18n="shop.body"></p>
+    </div>
+
+    <h2 class="font-display text-2xl text-plum font-semibold mb-6" data-i18n="shop.sets"></h2>
+    <div id="sets" class="grid sm:grid-cols-2 gap-8"></div>
+
+    <h2 class="font-display text-2xl text-plum font-semibold mt-16 mb-6" data-i18n="shop.pieces"></h2>
+    <div id="pieces" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+
+    <div class="mt-16 max-w-4xl mx-auto rounded-3xl border-2 border-dashed border-plum/20 p-8 text-center">
+      <p class="font-display text-2xl text-plum" data-i18n="special.title"></p>
+      <p class="mt-2 text-plum/75" data-i18n="special.body"></p>
+      <a id="special-wa" target="_blank" rel="noopener" class="btn-ghost mt-5" data-i18n="special.cta"></a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/site.js"></script>
+  <script>
+    onLang(() => {
+      document.getElementById('sets').innerHTML = PRODUCTS.filter(p => p.group === 'sets').map(productCard).join('');
+      document.getElementById('pieces').innerHTML = PRODUCTS.filter(p => p.group === 'pieces').map(productCard).join('');
+      document.getElementById('special-wa').href = waLink(t('msg.hi'));
+    });
+  </script>
+</body>
+</html>

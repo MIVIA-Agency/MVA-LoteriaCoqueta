@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¡Gracias! | Lotería Coqueta</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/tailwind.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="" data-title="thanks.title">
+  <div id="site-header"></div>
+
+  <main class="max-w-xl mx-auto px-4 sm:px-6 pt-16 text-center">
+    <img src="assets/logo.png" alt="" class="w-28 h-28 mx-auto">
+    <p class="font-script text-rose text-5xl mt-6">¡Lotería!</p>
+    <h1 class="font-display text-4xl text-plum font-semibold mt-2" data-i18n="thanks.heading"></h1>
+    <p class="mt-4 text-plum/80" data-i18n="thanks.body"></p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="index.html" class="btn-ghost" data-i18n="nav.home"></a>
+      <a id="thanks-wa" target="_blank" rel="noopener" class="btn-primary" data-i18n="thanks.wa"></a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/site.js"></script>
+  <script>
+    Object.assign(I18N.es, {
+      'thanks.title': '¡Gracias! | Lotería Coqueta',
+      'thanks.heading': '¡Gracias por tu compra!',
+      'thanks.body': 'Recibimos tu pago y te llegará un recibo por correo. Ya estamos preparando tu pedido y te avisamos cuando vaya en camino.',
+      'thanks.wa': '¿Dudas? Escríbenos',
+    });
+    Object.assign(I18N.en, {
+      'thanks.title': 'Thank you! | Lotería Coqueta',
+      'thanks.heading': 'Thank you for your order!',
+      'thanks.body': "We got your payment and you'll get a receipt by email. We're getting your order ready and will let you know when it ships.",
+      'thanks.wa': 'Questions? Message us',
+    });
+    // Only clear the cart when Stripe sent the customer here after paying.
+    if (new URLSearchParams(location.search).get('session_id')) localStorage.removeItem(CART_KEY);
+    onLang(() => (document.getElementById('thanks-wa').href = waLink(t('msg.hi'))));
+  </script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+/**
+ * Lotería Coqueta: Cloudflare Worker.
+ * Serves the static site from ./public and runs two endpoints:
+ *   POST /api/shipping-rates  USPS prices (via Shippo) for a cart + US address
+ *   POST /api/checkout        creates the Stripe Checkout session
+ *
+ * Secrets (wrangler secret put <NAME>; locally in .dev.vars; never commit):
+ *   STRIPE_SECRET_KEY   sk_test_... / sk_live_...
+ *   SHIPPO_API_KEY      shippo_test_... / shippo_live_...
+ *   SHIP_FROM_NAME, SHIP_FROM_STREET, SHIP_FROM_CITY, SHIP_FROM_STATE, SHIP_FROM_ZIP   sender address
+ *
+ * Prices and shipping weights live HERE and are the ones charged. The prices shown in
+ * public/assets/site.js are for display only: keep both lists in sync when a price changes.
+ */
+
+// grams / mm are the bare piece. TODO: replace with packed weights once the client weighs them.
+const CATALOG = {
+  'kit-completo': { name: { es: 'Kit completo', en: 'Complete kit' }, cents: 7000, coins: true, freeShipping: true },
+  'fichero': { name: { es: 'Fichero', en: 'Fichero (token canister)' }, cents: 3999, coins: true, freeShipping: true },
+  'caja-cartas': {
+    name: { es: 'Caja para cartas', en: 'Card box' },
+    sizes: {
+      chica: { name: { es: 'Chica', en: 'Small' }, cents: 999, grams: 164, mm: [150, 130, 65] },
+      // grande: { name: { es: 'Grande', en: 'Large' }, cents: 1499 },  // not available yet
+    },
+  },
+  'porta-bebida': { name: { es: 'Porta bebida', en: 'Can holder' }, cents: 1499, grams: 127, mm: [130, 80, 80] },
+  'contenedor-snacks': { name: { es: 'Contenedor para snacks', en: 'Snack container' }, cents: 599, grams: 67, mm: [89, 89, 63] },
+  'porta-desinfectante': { name: { es: 'Porta desinfectante', en: 'Hand sanitizer holder' }, cents: 499, grams: 19, mm: [54, 52, 35] },
+  'colgador-bolsa': { name: { es: 'Colgador de bolsa', en: 'Purse hook' }, cents: 499, grams: 18, mm: [90, 90, 40] }, // TODO: real size
+  'abre-latas': { name: { es: 'Llavero abre latas', en: 'Keychain can opener' }, cents: 499, grams: 7, mm: [52, 52, 8] },
+};
+
+// Packaging allowance until real packed weights exist: box + padding, plus 1 in of padding on every side.
+const PACKAGING_GRAMS = 113; // 4 oz
+const PADDING_MM = 25;
+
+const SERVICES = { usps_ground_advantage: 'USPS Ground Advantage', usps_priority: 'USPS Priority Mail' };
+
+const DESIGNS = { sakura: 'Sakura', mandala: 'Mandala' }; // only designs that can be ordered today
+const COLORS = {
+  'rosa-bebe': { es: 'Rosa bebé', en: 'Baby pink' },
+  'morado': { es: 'Morado', en: 'Purple' },
+  'verde': { es: 'Verde', en: 'Green' },
+  'celeste-turquesa': { es: 'Celeste turquesa', en: 'Turquoise' },
+  'verde-agua': { es: 'Verde agua', en: 'Teal' },
+  'rojo': { es: 'Rojo', en: 'Red' },
+  'amarillo': { es: 'Amarillo', en: 'Yellow' },
+  'azul': { es: 'Azul', en: 'Blue' },
+};
+const COIN_PRESETS = { mixto: 'Mixto', quarters: 'Solo quarters', dimes: 'Solo dimes', nickels: 'Solo nickels', custom: 'Personalizado' };
+const PRESET_MIX = { mixto: { q: 3, d: 3, n: 2 }, quarters: { q: 8, d: 0, n: 0 }, dimes: { q: 0, d: 8, n: 0 }, nickels: { q: 0, d: 0, n: 8 } };
+
+const LABELS = {
+  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío incluido' },
+  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', freeShipping: 'Free shipping' },
+};
+
+const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
+
+class BadRequest extends Error {}
+const fail = (msg) => { throw new BadRequest(msg); };
+
+/* ---------- Cart validation ---------- */
+
+/** Checks one cart line against the catalog and returns what to charge and ship for it. */
+function validateItem(raw, lang) {
+  const product = CATALOG[raw?.productId] || fail('unknown product');
+  const qty = Number(raw.qty);
+  if (!Number.isInteger(qty) || qty < 1 || qty > 20) fail('bad quantity');
+  const design = DESIGNS[raw.design] || fail('bad design');
+  const color = COLORS[raw.color]?.[lang] || fail('bad color');
+  const L = LABELS[lang];
+
+  const details = [];
+  let { cents, grams, mm } = product;
+  if (product.sizes) {
+    const size = product.sizes[raw.size] || fail('bad size');
+    ({ cents, grams, mm } = size);
+    details.push(`${L.size}: ${size.name[lang]}`);
+  }
+  details.push(`${L.design}: ${design}`, `${L.color}: ${color}`);
+
+  if (product.coins) {
+    const c = raw.coins;
+    if (!c || !COIN_PRESETS[c.preset]) fail('bad coin option');
+    const { q, d, n } = c.mix || {};
+    if (![q, d, n].every((x) => Number.isInteger(x) && x >= 0) || q + d + n !== 8) fail('coin columns must add up to 8');
+    const preset = PRESET_MIX[c.preset];
+    if (preset && (preset.q !== q || preset.d !== d || preset.n !== n)) fail('coin mix does not match option');
+    details.push(`${L.coins}: ${COIN_PRESETS[c.preset]} (${q}Q/${d}D/${n}N)`);
+  }
+
+  const notes = String(raw.notes || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (notes) details.push(`${L.notes}: ${notes}`);
+
+  return { name: product.name[lang], cents, qty, grams, mm, description: details.join(' · '), freeShipping: !!product.freeShipping };
+}
+
+export function validateCart(body) {
+  const lang = body?.lang === 'en' ? 'en' : 'es';
+  const rawItems = Array.isArray(body?.items) ? body.items : fail('no items');
+  if (!rawItems.length || rawItems.length > 30) fail('bad item count');
+  const items = rawItems.map((i) => validateItem(i, lang));
+  // A kit or fichero in the order makes the whole order ship free.
+  const needsShipping = !items.some((i) => i.freeShipping);
+  return { lang, items, needsShipping };
+}
+
+export function validateAddress(a) {
+  const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+  const addr = {
+    name: clean(a?.name, 80), street1: clean(a?.street1, 100), street2: clean(a?.street2, 100),
+    city: clean(a?.city, 60), state: clean(a?.state, 2).toUpperCase(), zip: clean(a?.zip, 10), country: 'US',
+  };
+  if (!addr.name || !addr.street1 || !addr.city) fail('incomplete address');
+  if (!US_STATES.has(addr.state)) fail('bad state');
+  if (!/^\d{5}(-\d{4})?$/.test(addr.zip)) fail('bad zip');
+  return addr;
+}
+
+/* ---------- Shipping (Shippo) ---------- */
+
+/** One box for the whole order: summed weight + packaging, and a box roughly big enough for everything. */
+export function parcelFor(items) {
+  let grams = PACKAGING_GRAMS, volume = 0, longest = 0, middle = 0, shortest = 0;
+  for (const it of items) {
+    const [a, b, c] = [...it.mm].sort((x, y) => y - x);
+    grams += it.grams * it.qty;
+    volume += a * b * c * it.qty;
+    longest = Math.max(longest, a); middle = Math.max(middle, b); shortest = Math.max(shortest, c);
+  }
+  const v = volume * 1.25; // pieces never pack perfectly
+  const L = Math.max(longest, Math.cbrt(v));
+  const W = Math.max(middle, Math.sqrt(v / L));
+  const H = Math.max(shortest, v / (L * W));
+  const inches = (mm) => ((mm + 2 * PADDING_MM) / 25.4).toFixed(1);
+  return { length: inches(L), width: inches(W), height: inches(H), distance_unit: 'in', weight: String(grams), mass_unit: 'g' };
+}
+
+function shipFrom(env) {
+  const a = { name: env.SHIP_FROM_NAME, street1: env.SHIP_FROM_STREET, city: env.SHIP_FROM_CITY, state: env.SHIP_FROM_STATE, zip: env.SHIP_FROM_ZIP, country: 'US' };
+  if (!env.SHIPPO_API_KEY || Object.values(a).some((v) => !v)) {
+    const err = new Error('shipping not configured');
+    err.status = 503;
+    throw err;
+  }
+  return a;
+}
+
+async function shippo(env, path, body) {
+  const res = await fetch(`https://api.goshippo.com${path}`, {
+    method: 'POST',
+    headers: { Authorization: `ShippoToken ${env.SHIPPO_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error('Shippo error', res.status, JSON.stringify(data).slice(0, 300));
+    const err = new Error('shipping provider error');
+    err.status = 502;
+    throw err;
+  }
+  return data;
+}
+
+/** Live USPS rates for the cart, cheapest per service we offer. */
+async function quote(env, items, addr) {
+  const from = shipFrom(env);
+  const checked = await shippo(env, '/addresses/', { ...addr, validate: true });
+  if (checked.validation_results && checked.validation_results.is_valid === false) fail('address not found');
+
+  const shipment = await shippo(env, '/shipments/', { address_from: from, address_to: addr, parcels: [parcelFor(items)], async: false });
+  const rates = {};
+  for (const r of shipment.rates || []) {
+    const service = r.servicelevel?.token;
+    if (r.provider !== 'USPS' || !SERVICES[service]) continue;
+    const cents = Math.ceil(Number(r.amount) * 100);
+    if (!rates[service] || cents < rates[service].cents) rates[service] = { service, name: SERVICES[service], cents, days: r.estimated_days ?? null };
+  }
+  const list = Object.values(rates).sort((a, b) => a.cents - b.cents);
+  if (!list.length) fail('no rates for this address');
+  return list;
+}
+
+/* ---------- Stripe ---------- */
+
+/** Builds the form fields for POST /v1/checkout/sessions. `shipping` is null for free-shipping orders. */
+export function buildCheckoutParams(cart, origin, shipping) {
+  const { lang, items } = cart;
+  const L = LABELS[lang];
+  const p = new URLSearchParams();
+  p.set('mode', 'payment');
+  p.set('locale', lang);
+  p.set('success_url', `${origin}/gracias.html?session_id={CHECKOUT_SESSION_ID}`);
+  p.set('cancel_url', `${origin}/productos.html`);
+  p.set('phone_number_collection[enabled]', 'true');
+
+  items.forEach((it, i) => {
+    p.set(`line_items[${i}][quantity]`, String(it.qty));
+    p.set(`line_items[${i}][price_data][currency]`, 'usd');
+    p.set(`line_items[${i}][price_data][unit_amount]`, String(it.cents));
+    p.set(`line_items[${i}][price_data][product_data][name]`, it.name);
+    p.set(`line_items[${i}][price_data][product_data][description]`, it.description);
+    // Also on the payment itself, so the order details show on the payment page in the Stripe dashboard.
+    p.set(`payment_intent_data[metadata][item_${i + 1}]`, `${it.qty} × ${it.name}: ${it.description}`.slice(0, 500));
+  });
+  p.set('payment_intent_data[description]', items.map((it) => `${it.qty}× ${it.name}`).join(', ').slice(0, 1000));
+
+  p.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
+  p.set('shipping_options[0][shipping_rate_data][fixed_amount][currency]', 'usd');
+  if (shipping) {
+    // Address was quoted on our site; lock it so the price can't be used for a farther address.
+    const { addr, rate } = shipping;
+    p.set('payment_intent_data[shipping][name]', addr.name);
+    p.set('payment_intent_data[shipping][address][line1]', addr.street1);
+    if (addr.street2) p.set('payment_intent_data[shipping][address][line2]', addr.street2);
+    p.set('payment_intent_data[shipping][address][city]', addr.city);
+    p.set('payment_intent_data[shipping][address][state]', addr.state);
+    p.set('payment_intent_data[shipping][address][postal_code]', addr.zip);
+    p.set('payment_intent_data[shipping][address][country]', 'US');
+    p.set('payment_intent_data[metadata][shipping_service]', rate.name);
+    p.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', String(rate.cents));
+    p.set('shipping_options[0][shipping_rate_data][display_name]', rate.name);
+  } else {
+    p.set('shipping_address_collection[allowed_countries][0]', 'US');
+    p.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', '0');
+    p.set('shipping_options[0][shipping_rate_data][display_name]', L.freeShipping);
+  }
+  return p;
+}
+
+/* ---------- Handlers ---------- */
+
+async function handleRates(body, env) {
+  const cart = validateCart(body);
+  if (!cart.needsShipping) return json({ free: true, rates: [] });
+  const addr = validateAddress(body.address);
+  return json({ free: false, rates: await quote(env, cart.items, addr) });
+}
+
+async function handleCheckout(body, env, origin) {
+  if (!env.STRIPE_SECRET_KEY) return json({ error: 'checkout not configured' }, 503);
+  const cart = validateCart(body);
+
+  let shipping = null;
+  if (cart.needsShipping) {
+    // Re-quote on the server: the browser only says which address and service, never the price.
+    const addr = validateAddress(body.shipping?.address);
+    const rates = await quote(env, cart.items, addr);
+    const rate = rates.find((r) => r.service === body.shipping?.service) || fail('pick a shipping option');
+    shipping = { addr, rate };
+  }
+
+  const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: buildCheckoutParams(cart, origin, shipping),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    console.error('Stripe error', data?.error?.message);
+    return json({ error: 'stripe error', detail: data?.error?.message }, 502);
+  }
+  return json({ url: data.url });
+}
+
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+
+const ROUTES = { '/api/checkout': handleCheckout, '/api/shipping-rates': handleRates };
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const handler = ROUTES[url.pathname];
+    if (!handler) return env.ASSETS.fetch(request);
+    if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
+    try {
+      return await handler(body, env, url.origin);
+    } catch (e) {
+      if (e instanceof BadRequest) return json({ error: e.message }, 400);
+      return json({ error: e.message }, e.status || 500);
+    }
+  },
+};

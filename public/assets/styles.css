@@ -1,0 +1,54 @@
+body { background: #FFF7EF; color: #5A1530; font-family: 'DM Sans', system-ui, sans-serif; }
+
+.nav-link { font-weight: 500; color: #5A1530; position: relative; padding: 4px 0; }
+.nav-link:hover { color: #C9195C; }
+.nav-link.is-active { color: #C9195C; }
+.nav-link.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: #C9195C; border-radius: 2px; }
+
+.btn-primary { display: inline-flex; align-items: center; gap: .5rem; background: #C9195C; color: #fff; font-weight: 600; padding: .85rem 1.6rem; border-radius: 999px; box-shadow: 0 6px 18px -6px rgba(201,25,92,.6); transition: transform .15s, background .15s; }
+.btn-primary:hover { background: #A8124B; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn-ghost { display: inline-flex; align-items: center; gap: .5rem; color: #5A1530; font-weight: 600; padding: .85rem 1.6rem; border-radius: 999px; border: 2px solid rgba(90,21,48,.2); transition: border-color .15s, background .15s; }
+.btn-ghost:hover { border-color: #5A1530; background: #fff; }
+
+/* Lotería-card frame */
+.loteria-card { display: block; background: #fff; border: 3px solid #5A1530; border-radius: 14px; padding: 12px; box-shadow: 6px 6px 0 #F8CADA; transition: transform .2s, box-shadow .2s; }
+.loteria-card:hover { transform: translate(-2px,-2px); box-shadow: 9px 9px 0 #F8CADA; }
+.loteria-title { font-family: Fraunces, Georgia, serif; text-transform: uppercase; letter-spacing: .14em; text-align: center; font-weight: 600; font-size: 1.15rem; color: #5A1530; margin: 12px 0 4px; padding-top: 10px; border-top: 2px dashed rgba(90,21,48,.25); }
+
+/* Papel picado strip */
+.papel { background:
+  radial-gradient(circle at 12px 0, transparent 7px, currentColor 7.5px) 0 0 / 24px 24px repeat-x;
+  color: #C9195C; }
+.papel.alt { color: #F8CADA; }
+
+/* Option pickers */
+.opt { border: 2px solid rgba(90,21,48,.15); border-radius: 14px; padding: .75rem 1rem; text-align: left; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.opt:hover:not(:disabled) { border-color: rgba(201,25,92,.6); }
+.opt[aria-checked="true"] { border-color: #C9195C; box-shadow: 0 0 0 3px rgba(201,25,92,.15); }
+.opt:disabled { opacity: .5; cursor: not-allowed; background: transparent; }
+.swatch { width: 44px; height: 44px; border-radius: 999px; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(90,21,48,.15); transition: box-shadow .15s, transform .15s; }
+.swatch:hover { transform: scale(1.06); }
+.swatch[aria-checked="true"] { box-shadow: 0 0 0 3px #C9195C; }
+
+.qty-btn { width: 28px; height: 28px; border-radius: 999px; border: 1.5px solid rgba(90,21,48,.25); line-height: 1; color: #5A1530; }
+.qty-btn:hover { border-color: #C9195C; color: #C9195C; }
+
+.field { width: 100%; background: #fff; border: 2px solid rgba(90,21,48,.15); border-radius: 12px; padding: .75rem 1rem; color: #5A1530; }
+.field:focus { outline: none; border-color: #C9195C; box-shadow: 0 0 0 3px rgba(201,25,92,.15); }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 120px); background: #5A1530; color: #FFF7EF; padding: .8rem 1.25rem; border-radius: 999px; z-index: 60; transition: transform .3s, opacity .3s; font-size: .9rem; opacity: 0; pointer-events: none; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* ES/EN toggle */
+.lang-toggle { display: inline-flex; border: 2px solid rgba(90,21,48,.18); border-radius: 999px; padding: 2px; background: #fff; }
+.lang-toggle button { font-size: .75rem; font-weight: 700; letter-spacing: .05em; padding: .3rem .6rem; border-radius: 999px; color: rgba(90,21,48,.6); }
+.lang-toggle button[aria-pressed="true"] { background: #5A1530; color: #FFF7EF; }
+
+/* Custom coin columns */
+.coin-cols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.coin-cols span { aspect-ratio: 1; border-radius: 999px; border: 2px dashed rgba(90,21,48,.2); display: grid; place-items: center; font-size: .7rem; font-weight: 700; }
+.coin-cols span.q { background: #5A1530; border: 0; color: #fff; }
+.coin-cols span.d { background: #C9195C; border: 0; color: #fff; }
+.coin-cols span.n { background: #F8CADA; border: 0; color: #5A1530; }
+.coin-dot-q { background: #5A1530; } .coin-dot-d { background: #C9195C; } .coin-dot-n { background: #F8CADA; }

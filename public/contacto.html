@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacto | Lotería Coqueta</title>
+  <meta name="description" content="Escríbenos por WhatsApp o correo para pedidos, preguntas o diseños especiales.">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/tailwind.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="contacto" data-title="title.contact">
+  <div id="site-header"></div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-12">
+    <div class="text-center mb-12">
+      <p class="font-script text-rose text-3xl" data-i18n="c.kicker"></p>
+      <h1 class="font-display text-5xl text-plum font-semibold mt-1" data-i18n="c.title"></h1>
+      <p class="mt-4 text-plum/75 max-w-xl mx-auto" data-i18n="c.body"></p>
+    </div>
+
+    <div class="grid lg:grid-cols-[1fr_340px] gap-10 items-start">
+      <form id="contact" class="bg-white rounded-3xl border-2 border-plum/10 p-6 sm:p-10 space-y-5">
+        <div id="pedido" class="scroll-mt-28"></div>
+        <div id="order-box" class="hidden rounded-2xl bg-blush/40 p-5">
+          <div class="flex items-center justify-between mb-2">
+            <p class="font-display text-xl text-plum" data-i18n="cart.title"></p>
+            <button type="button" id="open-cart" class="text-sm underline text-plum/70 hover:text-rose" data-i18n="c.edit"></button>
+          </div>
+          <div id="order-lines" class="text-sm text-plum/85 space-y-3"></div>
+          <div class="mt-3 pt-3 border-t border-plum/15">
+            <p class="flex justify-between font-semibold text-plum"><span data-i18n="cart.total"></span><span id="order-total"></span></p>
+            <p id="order-tbd" class="text-xs text-plum/70 text-right"></p>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div><label class="block text-sm font-semibold mb-1.5" for="name" data-i18n="c.name"></label><input id="name" required class="field" autocomplete="name"></div>
+          <div><label class="block text-sm font-semibold mb-1.5" for="phone"><span data-i18n="c.phone"></span> <span class="font-normal text-plum/60" data-i18n="opt.optional"></span></label><input id="phone" type="tel" class="field" autocomplete="tel"></div>
+        </div>
+        <div><label class="block text-sm font-semibold mb-1.5" for="email"><span data-i18n="c.email"></span> <span class="font-normal text-plum/60" data-i18n="opt.optional"></span></label><input id="email" type="email" class="field" autocomplete="email"></div>
+        <div id="addr-wrap" class="hidden"><label class="block text-sm font-semibold mb-1.5" for="address" data-i18n="c.city"></label><input id="address" class="field" data-i18n-ph="c.cityPh"></div>
+        <div><label class="block text-sm font-semibold mb-1.5" for="msg" data-i18n="c.msg"></label><textarea id="msg" rows="4" class="field" data-i18n-ph="c.msgPh"></textarea></div>
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" value="wa" class="btn-primary !bg-[#1FAF55] hover:!bg-[#178a43] justify-center flex-1 sm:flex-none" id="send-wa"></button>
+          <button type="submit" value="mail" class="btn-ghost justify-center flex-1 sm:flex-none" data-i18n="c.sendMail"></button>
+        </div>
+        <p id="sent" class="hidden text-sm text-plum/80" data-i18n="c.sent"></p>
+      </form>
+
+      <aside class="space-y-5">
+        <div class="loteria-card hover:!translate-x-0 hover:!translate-y-0">
+          <p class="loteria-title !mt-0 !pt-0 !border-0" data-i18n="c.find"></p>
+          <a id="wa" target="_blank" rel="noopener" class="flex items-center gap-3 mt-3 p-3 rounded-xl hover:bg-blush/40">
+            <span class="w-10 h-10 rounded-full bg-[#25D366] text-white grid place-items-center" id="wa-icon"></span>
+            <span><span class="block font-semibold">WhatsApp</span><span id="wa-text" class="text-sm text-plum/70"></span></span>
+          </a>
+          <a id="tt" target="_blank" rel="noopener" class="flex items-center gap-3 p-3 rounded-xl hover:bg-blush/40">
+            <span class="w-10 h-10 rounded-full bg-plum text-cream grid place-items-center" id="tt-icon"></span>
+            <span><span class="block font-semibold">TikTok</span><span id="tt-handle" class="text-sm text-plum/70"></span></span>
+          </a>
+          <a id="mail" class="flex items-center gap-3 p-3 rounded-xl hover:bg-blush/40">
+            <span class="w-10 h-10 rounded-full bg-plum text-cream grid place-items-center shrink-0"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+            <span class="min-w-0"><span class="block font-semibold" data-i18n="c.email"></span><span id="mail-text" class="text-sm text-plum/70 break-all"></span></span>
+          </a>
+        </div>
+        <div class="rounded-2xl bg-white border-2 border-plum/10 p-6 text-sm text-plum/80 space-y-3">
+          <p class="font-display text-lg text-plum" data-i18n="c.howTitle"></p>
+          <p data-i18n="c.how1"></p>
+          <p data-i18n="c.how2"></p>
+          <p data-i18n="c.how3"></p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/site.js"></script>
+  <script>
+    document.getElementById('wa-icon').innerHTML = waIcon;
+    document.getElementById('tt-icon').innerHTML = tiktokIcon;
+    document.getElementById('wa-text').textContent = CONFIG.whatsappDisplay;
+    document.getElementById('tt').href = CONFIG.tiktok;
+    document.getElementById('tt-handle').textContent = CONFIG.tiktokHandle;
+    document.getElementById('mail').href = 'mailto:' + CONFIG.email;
+    document.getElementById('mail-text').textContent = CONFIG.email;
+
+    function renderOrder() {
+      const items = Cart.get();
+      const has = items.length > 0;
+      document.getElementById('order-box').classList.toggle('hidden', !has);
+      document.getElementById('addr-wrap').classList.toggle('hidden', !has);
+      document.getElementById('send-wa').innerHTML = `${waIcon} ${t('c.sendWa')}`;
+      document.getElementById('wa').href = waLink(t('msg.hi'));
+      document.getElementById('order-lines').innerHTML = items.map(i => {
+        const p = productById(i.productId);
+        return `<div class="flex justify-between gap-4"><span><b>${i.qty} × ${L(p.name)}</b><br><span class="text-plum/70">${itemSummary(i)}</span></span><span class="font-semibold shrink-0 text-right">${money(lineTotal(i))}</span></div>`;
+      }).join('');
+      document.getElementById('order-total').textContent = money(Cart.total());
+      const tbd = Cart.tbdCount();
+      document.getElementById('order-tbd').textContent = tbd ? t('cart.tbd', { n: tbd }) : '';
+    }
+    onLang(renderOrder);
+    window.addEventListener('storage', renderOrder);
+    document.addEventListener('click', (e) => { if (e.target.closest('#cart-drawer')) setTimeout(renderOrder, 0); });
+    document.getElementById('open-cart').addEventListener('click', openCart);
+
+    function buildMessage() {
+      const v = id => document.getElementById(id).value.trim();
+      const order = orderText();
+      return [
+        t('msg.hi'), '',
+        `${t('msg.name')}: ${v('name')}`,
+        v('phone') ? `${t('msg.phone')}: ${v('phone')}` : null,
+        v('email') ? `${t('msg.email')}: ${v('email')}` : null,
+        order && v('address') ? `${t('msg.ship')}: ${v('address')}` : null,
+        v('msg') ? `\n${v('msg')}` : null,
+        order ? `\n${order}` : null,
+      ].filter(x => x !== null).join('\n');
+    }
+
+    // TODO: replace with Stripe checkout once the client's account is set up.
+    document.getElementById('contact').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = buildMessage();
+      const name = document.getElementById('name').value.trim();
+      if (e.submitter?.value === 'mail') {
+        const subject = t(Cart.get().length ? 'msg.subjOrder' : 'msg.subjMsg', { name });
+        location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+      } else {
+        window.open(waLink(text), '_blank', 'noopener');
+      }
+      document.getElementById('sent').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

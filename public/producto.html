@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lotería Coqueta</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/tailwind.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="productos">
+  <div id="site-header"></div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-8">
+    <a href="productos.html" class="text-sm text-plum/70 hover:text-rose" data-i18n="opt.back"></a>
+
+    <div class="mt-6 grid lg:grid-cols-2 gap-10 lg:gap-14 items-start">
+      <!-- Gallery -->
+      <div class="lg:sticky lg:top-28">
+        <div class="loteria-card !p-3 hover:!translate-x-0 hover:!translate-y-0">
+          <img id="main-img" src="" alt="" class="w-full aspect-[4/3] object-cover rounded-md">
+          <p id="img-caption" class="loteria-title"></p>
+        </div>
+        <div id="thumbs" class="mt-4 grid grid-cols-5 gap-2"></div>
+        <p class="mt-3 text-xs text-plum/60" data-i18n="opt.colorNote"></p>
+      </div>
+
+      <!-- Details + options -->
+      <div>
+        <h1 id="p-name" class="font-display text-4xl sm:text-5xl text-plum font-semibold"></h1>
+        <div class="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p id="p-price" class="font-display text-3xl text-rose font-semibold"></p>
+          <p id="p-ship" class="text-sm text-plum/70"></p>
+        </div>
+        <p id="p-desc" class="mt-5 text-plum/80 leading-relaxed"></p>
+
+        <form id="opts" class="mt-8 space-y-8">
+          <fieldset id="size-block" class="hidden">
+            <legend class="font-semibold text-plum mb-3"><span class="step"></span> <span data-i18n="opt.size"></span> <span id="v-size" class="font-normal text-plum/60"></span></legend>
+            <div id="o-size" role="radiogroup" class="grid grid-cols-2 gap-3"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="font-semibold text-plum mb-3"><span class="step"></span> <span data-i18n="opt.design"></span> <span id="v-design" class="font-normal text-plum/60"></span></legend>
+            <div id="o-design" role="radiogroup" class="grid grid-cols-2 gap-3"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="font-semibold text-plum mb-3"><span class="step"></span> <span data-i18n="opt.color"></span> <span id="v-color" class="font-normal text-plum/60"></span></legend>
+            <div id="o-color" role="radiogroup" class="flex flex-wrap gap-3"></div>
+          </fieldset>
+
+          <fieldset id="coins-block" class="hidden">
+            <legend class="font-semibold text-plum mb-3"><span class="step"></span> <span data-i18n="opt.coins"></span> <span id="v-coins" class="font-normal text-plum/60"></span></legend>
+            <div id="o-coins" role="radiogroup" class="grid grid-cols-2 gap-3"></div>
+            <div id="custom-coins" class="hidden mt-4 rounded-2xl bg-white border-2 border-plum/10 p-5">
+              <div id="coin-cols" class="coin-cols mb-4" aria-hidden="true"></div>
+              <div id="coin-steppers" class="space-y-3"></div>
+              <p id="coin-status" class="mt-4 text-sm font-semibold" role="status"></p>
+            </div>
+          </fieldset>
+
+          <div>
+            <label for="notes" class="font-semibold text-plum block mb-3"><span class="step"></span> <span data-i18n="opt.notes"></span> <span class="font-normal text-plum/60" data-i18n="opt.optional"></span></label>
+            <textarea id="notes" rows="2" maxlength="300" class="field" data-i18n-ph="opt.notesPh"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <div class="flex items-center gap-3 border-2 border-plum/15 rounded-full px-3 py-2 bg-white">
+              <button type="button" class="qty-btn" id="q-minus" aria-label="−">−</button>
+              <span id="qty" class="w-6 text-center font-semibold">1</span>
+              <button type="button" class="qty-btn" id="q-plus" aria-label="+">+</button>
+            </div>
+            <button type="submit" id="add-btn" class="btn-primary flex-1 justify-center min-w-[220px]"></button>
+          </div>
+          <p id="add-hint" class="hidden text-sm text-rose -mt-4" data-i18n="coins.needs8"></p>
+        </form>
+
+        <div class="mt-10 rounded-2xl bg-white border-2 border-plum/10 p-6">
+          <p class="font-display text-xl text-plum mb-3" data-i18n="opt.includes"></p>
+          <ul id="p-includes" class="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-plum/80"></ul>
+          <div id="dims-wrap" class="hidden mt-5 pt-4 border-t border-plum/10">
+            <p class="font-display text-lg text-plum mb-1" data-i18n="opt.dims"></p>
+            <p id="p-dims" class="text-sm text-plum/80"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="assets/site.js"></script>
+  <script>
+    const product = productById(new URLSearchParams(location.search).get('id')) || PRODUCTS[0];
+    const state = { size: product.sizes ? availableSizes(product)[0].id : null, design: 'sakura', color: 'rosa-bebe', coins: 'mixto', custom: { q: 3, d: 3, n: 2 }, qty: 1, imageMode: 'product' };
+    const COIN_KEYS = [['q', 'coins.q'], ['d', 'coins.d'], ['n', 'coins.n']];
+
+    if (product.coins) document.getElementById('coins-block').classList.remove('hidden');
+    if (product.sizes) document.getElementById('size-block').classList.remove('hidden');
+    const unit = () => product.sizes ? product.sizes.find(s => s.id === state.size).price : product.price;
+    document.querySelectorAll('#opts .step').forEach((el, i, all) => {
+      // Number visible steps 1..n
+      const visible = [...all].filter(s => !s.closest('.hidden'));
+      el.textContent = visible.includes(el) ? (visible.indexOf(el) + 1) + '.' : '';
+    });
+
+    const thumbs = [{ src: product.image, mode: 'product' }, ...COLORS.map(c => ({ src: `assets/colores/${c.id}.jpg`, mode: 'color', color: c.id }))];
+    const currentMix = () => state.coins === 'custom' ? state.custom : COIN_PRESETS.find(p => p.id === state.coins).mix;
+    const customSum = () => state.custom.q + state.custom.d + state.custom.n;
+    const coinsValid = () => !product.coins || state.coins !== 'custom' || customSum() === 8;
+
+    function bindRadios(groupId, key) {
+      document.querySelectorAll(`#${groupId} [role=radio]`).forEach(b => b.addEventListener('click', () => {
+        state[key] = b.dataset.val;
+        if (key === 'color') state.imageMode = 'color';
+        update();
+      }));
+    }
+
+    function renderStatic() {
+      document.title = `${L(product.name)} | Lotería Coqueta`;
+      document.getElementById('p-name').textContent = L(product.name);
+      document.getElementById('p-price').textContent = money(unit());
+      document.getElementById('p-ship').textContent = product.shipIncluded ? t('ship.included') : t('ship.tbd');
+      document.getElementById('p-desc').textContent = L(product.description);
+      const inc = product.includes ? L(product.includes) : [L(product.name)];
+      const dims = product.sizes ? product.sizes.filter(s => s.dims).map(s => `${L(s.name)}: ${dimsText(s.dims)}`).join('<br>') : dimsText(product.dims);
+      document.getElementById('dims-wrap').classList.toggle('hidden', !dims);
+      document.getElementById('p-dims').innerHTML = dims;
+      document.getElementById('p-includes').innerHTML = inc.map(i => `<li class="flex gap-2"><span class="text-rose">✿</span>${i}</li>`).join('');
+
+      if (product.sizes) document.getElementById('o-size').innerHTML = product.sizes.map(s => `
+        <button type="button" role="radio" class="opt" data-val="${s.id}" ${s.available === false ? 'disabled' : ''}>
+          <span class="block font-semibold text-plum">${L(s.name)}</span>
+          <span class="block text-xs text-plum/60 mt-0.5">${s.available === false ? t('size.soon') : money(s.price)}</span>
+        </button>`).join('');
+      document.getElementById('o-design').innerHTML = DESIGNS.map(d => `
+        <button type="button" role="radio" class="opt" data-val="${d.id}" ${d.available ? '' : 'disabled'}>
+          <span class="block font-semibold text-plum">${L(d.name)}</span>
+          <span class="block text-xs text-plum/60 mt-0.5">${L(d.note)}</span>
+        </button>`).join('');
+      document.getElementById('o-color').innerHTML = COLORS.map(c => `
+        <button type="button" role="radio" class="swatch" data-val="${c.id}" style="background:${c.hex}" aria-label="${L(c.name)}" title="${L(c.name)}"></button>`).join('');
+      document.getElementById('o-coins').innerHTML = COIN_PRESETS.map(p => `
+        <button type="button" role="radio" class="opt ${p.id === 'custom' ? 'col-span-2' : ''}" data-val="${p.id}">
+          <span class="block font-semibold text-plum">${t(p.label)}${p.id === 'mixto' ? ' <span class="text-rose">3/3/2</span>' : ''}</span>
+          <span class="block text-xs text-plum/60 mt-0.5">${p.mix ? (p.id === 'mixto' ? mixText(p.mix) : t('coins.all8')) : t('coins.customNote')}</span>
+        </button>`).join('');
+      document.getElementById('coin-steppers').innerHTML = COIN_KEYS.map(([k, label]) => `
+        <div class="flex items-center justify-between gap-3">
+          <span class="flex items-center gap-2 text-sm font-semibold"><span class="w-3 h-3 rounded-full coin-dot-${k}"></span>${t(label)}</span>
+          <span class="flex items-center gap-2">
+            <button type="button" class="qty-btn" data-coin="${k}" data-d="-1" aria-label="− ${t(label)}">−</button>
+            <span id="c-${k}" class="w-6 text-center font-semibold"></span>
+            <button type="button" class="qty-btn" data-coin="${k}" data-d="1" aria-label="+ ${t(label)}">+</button>
+          </span>
+        </div>`).join('');
+      document.getElementById('thumbs').innerHTML = thumbs.map((th, i) => `
+        <button type="button" class="thumb aspect-square rounded-lg overflow-hidden border-2 border-transparent" data-i="${i}" aria-label="${th.color ? L(colorById(th.color).name) : L(product.name)}">
+          <img src="${th.src}" alt="" class="w-full h-full object-cover" loading="lazy">
+        </button>`).join('');
+
+      if (product.sizes) bindRadios('o-size', 'size');
+      bindRadios('o-design', 'design');
+      bindRadios('o-color', 'color');
+      bindRadios('o-coins', 'coins');
+      document.querySelectorAll('[data-coin]').forEach(b => b.addEventListener('click', () => {
+        const k = b.dataset.coin, d = Number(b.dataset.d);
+        const next = state.custom[k] + d;
+        if (next < 0 || (d > 0 && customSum() >= 8)) return;
+        state.custom[k] = next;
+        update();
+      }));
+      document.querySelectorAll('.thumb').forEach(b => b.addEventListener('click', () => {
+        const th = thumbs[b.dataset.i];
+        state.imageMode = th.mode;
+        if (th.color) state.color = th.color;
+        update();
+      }));
+      update();
+    }
+
+    function update() {
+      const labels = {
+        design: L(designById(state.design).name),
+        color: L(colorById(state.color).name),
+        coins: t(COIN_PRESETS.find(p => p.id === state.coins).label),
+      };
+      if (product.sizes) {
+        labels.size = L(product.sizes.find(s => s.id === state.size).name);
+        document.getElementById('p-price').textContent = money(unit());
+      }
+      for (const key of product.sizes ? ['size', 'design', 'color', 'coins'] : ['design', 'color', 'coins']) {
+        document.querySelectorAll(`#o-${key} [role=radio]`).forEach(b => b.setAttribute('aria-checked', b.dataset.val === state[key]));
+        document.getElementById(`v-${key}`).textContent = '· ' + labels[key];
+      }
+
+      // Custom coin builder
+      const isCustom = state.coins === 'custom';
+      document.getElementById('custom-coins').classList.toggle('hidden', !isCustom);
+      const cols = [...'q'.repeat(state.custom.q), ...'d'.repeat(state.custom.d), ...'n'.repeat(state.custom.n)];
+      while (cols.length < 8) cols.push('');
+      const abbr = { q: '25¢', d: '10¢', n: '5¢' };
+      document.getElementById('coin-cols').innerHTML = cols.map(c => `<span class="${c}">${abbr[c] || ''}</span>`).join('');
+      for (const [k] of COIN_KEYS) document.getElementById(`c-${k}`).textContent = state.custom[k];
+      const left = 8 - customSum();
+      const status = document.getElementById('coin-status');
+      status.textContent = left === 0 ? t('coins.done') : t('coins.left', { n: left });
+      status.className = 'mt-4 text-sm font-semibold ' + (left === 0 ? 'text-green-700' : 'text-rose');
+
+      // Gallery
+      const img = document.getElementById('main-img');
+      const cap = document.getElementById('img-caption');
+      if (state.imageMode === 'color') {
+        img.src = `assets/colores/${state.color}.jpg`;
+        img.alt = labels.color;
+        cap.textContent = labels.color;
+      } else {
+        img.src = product.image;
+        img.alt = L(product.name);
+        cap.textContent = L(product.card);
+      }
+      document.querySelectorAll('.thumb').forEach(b => {
+        const th = thumbs[b.dataset.i];
+        b.classList.toggle('!border-rose', th.mode === state.imageMode && (th.mode === 'product' || th.color === state.color));
+      });
+
+      // Add button
+      document.getElementById('qty').textContent = state.qty;
+      const total = unit() == null ? t('price.tbd') : money(unit() * state.qty);
+      document.getElementById('add-btn').innerHTML = `${t('opt.add')} · ${total}`;
+      document.getElementById('add-btn').disabled = !coinsValid();
+      document.getElementById('add-hint').classList.toggle('hidden', coinsValid());
+    }
+
+    document.getElementById('q-minus').onclick = () => { state.qty = Math.max(1, state.qty - 1); update(); };
+    document.getElementById('q-plus').onclick = () => { state.qty = Math.min(20, state.qty + 1); update(); };
+
+    document.getElementById('opts').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!coinsValid()) return;
+      const notes = document.getElementById('notes').value.trim();
+      const coins = product.coins ? { preset: state.coins, mix: { ...currentMix() } } : null;
+      Cart.add({
+        key: [product.id, state.size || '', state.design, state.color, coins ? coins.preset + JSON.stringify(coins.mix) : '', notes].join('|'),
+        productId: product.id, qty: state.qty, size: state.size, design: state.design, color: state.color, coins, notes,
+      });
+      const toast = document.getElementById('toast');
+      toast.textContent = t('opt.added');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+      setTimeout(openCart, 400);
+      state.qty = 1; update();
+    });
+
+    onLang(renderStatic);
+  </script>
+</body>
+</html>

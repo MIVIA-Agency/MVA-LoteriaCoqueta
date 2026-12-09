@@ -1,0 +1,12 @@
+{
+  "name": "loteria-coqueta",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-24",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
+  // Secrets (set with `npx wrangler secret put <NAME>`, never commit):
+  //   STRIPE_SECRET_KEY, SHIPPO_API_KEY,
+  //   SHIP_FROM_NAME, SHIP_FROM_STREET, SHIP_FROM_CITY, SHIP_FROM_STATE, SHIP_FROM_ZIP
+}
