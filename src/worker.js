@@ -85,8 +85,8 @@ const LOCAL_ZIPS = new Set([
 ]);
 
 const LABELS = {
-  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío gratis por temporada navideña', localRgv: 'Entrega local gratis (Peñitas a Mercedes)' },
-  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', freeShipping: 'Free holiday shipping', localRgv: 'Free local delivery (Peñitas to Mercedes)' },
+  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío gratis por temporada navideña', localRgv: 'Entrega local, más rápida (Peñitas a Mercedes)', prep: 'Tu pedido se prepara en 3–5 días hábiles y luego se envía.' },
+  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', freeShipping: 'Free holiday shipping', localRgv: 'Local delivery, faster (Peñitas to Mercedes)', prep: 'Your order is ready in 3–5 business days, then it ships.' },
 };
 
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
@@ -218,8 +218,9 @@ async function quote(env, items, addr, lang) {
     if (!rates[service] || cents < rates[service].cents) rates[service] = { service, name: SERVICES[service], cents, days: r.estimated_days ?? null };
   }
   const list = Object.values(rates).sort((a, b) => a.cents - b.cents);
-  if (LOCAL_ZIPS.has(addr.zip.slice(0, 5))) list.unshift({ service: 'local_rgv', name: LABELS[lang].localRgv, cents: 0, days: null });
   if (!list.length) fail('no rates for this address');
+  // Hand delivery nearby: same price as the cheapest USPS option, but faster.
+  if (LOCAL_ZIPS.has(addr.zip.slice(0, 5))) list.unshift({ service: 'local_rgv', name: LABELS[lang].localRgv, cents: list[0].cents, days: null });
   return list;
 }
 
@@ -235,6 +236,7 @@ export function buildCheckoutParams(cart, origin, shipping) {
   p.set('success_url', `${origin}/gracias.html?session_id={CHECKOUT_SESSION_ID}`);
   p.set('cancel_url', `${origin}/productos.html`);
   p.set('phone_number_collection[enabled]', 'true');
+  p.set('custom_text[submit][message]', L.prep);
 
   items.forEach((it, i) => {
     p.set(`line_items[${i}][quantity]`, String(it.qty));

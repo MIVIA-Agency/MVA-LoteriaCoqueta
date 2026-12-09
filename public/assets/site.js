@@ -29,7 +29,8 @@ const I18N = {
     'cart.title': 'Tu pedido', 'cart.emptyTitle': 'Tu pedido está vacío',
     'cart.emptyBody': 'Elige un producto y personalízalo a tu gusto.',
     'cart.browse': 'Ver productos', 'cart.total': 'Total estimado',
-    'cart.note': 'Hasta el 31 de diciembre, si tu pedido incluye un kit completo o un fichero, todo tu pedido se envía gratis. Las piezas sueltas solas pagan envío, excepto con entrega local gratis de Peñitas a Mercedes.',
+    'cart.note': 'Hasta el 31 de diciembre, si tu pedido incluye un kit completo o un fichero, todo tu pedido se envía gratis. Las piezas sueltas solas pagan envío. De Peñitas a Mercedes te lo llevamos nosotros, más rápido.',
+    'ship.prep': '⏱ Se prepara en 3–5 días hábiles, luego se envía.',
     'cart.view': 'Ver pedido',
     'cart.subtotal': 'Subtotal', 'cart.shipping': 'Envío',
     'ship.title': 'Envío', 'ship.intro': 'Escribe tu dirección para calcular el envío con USPS.',
@@ -74,7 +75,7 @@ const I18N = {
     'hero.body': 'Ficheros con organizador de monedas, fichas magnéticas y kits completos a juego. Elige tu diseño, tu color y cómo guardas tus monedas.',
     'hero.cta': 'Ver productos', 'hero.how': 'Cómo funciona', 'hero.colors': '8 colores disponibles',
     'hero.cardPrice': '$69.99 USD · envío gratis 🎄',
-    'hero.rgv': '🚗 Entrega local gratis de Peñitas a Mercedes (McAllen, Edinburg, Weslaco y más)',
+    'hero.rgv': '🚗 Entrega local más rápida de Peñitas a Mercedes (McAllen, Edinburg, Weslaco y más)',
     'home.kicker': '¡Corre y se va!', 'home.products': 'Nuestros productos', 'home.all': 'Ver todos los productos',
     'home.piecesTitle': 'También por pieza', 'home.piecesBody': 'Cada pieza del kit se vende por separado.',
     'how.title': 'Cómo funciona el fichero',
@@ -124,7 +125,8 @@ const I18N = {
     'cart.title': 'Your order', 'cart.emptyTitle': 'Your order is empty',
     'cart.emptyBody': 'Pick a product and make it yours.',
     'cart.browse': 'Shop products', 'cart.total': 'Estimated total',
-    'cart.note': 'Through December 31, if your order includes a complete kit or a fichero, your whole order ships free. Loose pieces on their own pay shipping, unless you get free local delivery (Peñitas to Mercedes).',
+    'cart.note': 'Through December 31, if your order includes a complete kit or a fichero, your whole order ships free. Loose pieces on their own pay shipping. From Peñitas to Mercedes we deliver it ourselves, faster.',
+    'ship.prep': '⏱ Ready in 3–5 business days, then it ships.',
     'cart.view': 'View order',
     'cart.subtotal': 'Subtotal', 'cart.shipping': 'Shipping',
     'ship.title': 'Shipping', 'ship.intro': 'Enter your address to get USPS shipping prices.',
@@ -165,7 +167,7 @@ const I18N = {
     'coins.needs8': 'Assign all 8 organizer columns to continue.',
 
     'hero.badge': '8 colors · Cute designs',
-    'hero.rgv': '🚗 Free local delivery from Peñitas to Mercedes (McAllen, Edinburg, Weslaco and more)',
+    'hero.rgv': '🚗 Faster local delivery from Peñitas to Mercedes (McAllen, Edinburg, Weslaco and more)',
     'hero.t1': 'The lotería you love,', 'hero.t2': 'made coqueta.',
     'hero.body': 'Token canisters with coin organizers, magnetic tokens and full matching kits. Choose your design, your color and how you store your coins.',
     'hero.cta': 'Shop now', 'hero.how': 'How it works', 'hero.colors': '8 colors available',
@@ -599,6 +601,7 @@ function renderCartDrawerShell() {
   document.getElementById('cart-subtotal-label').textContent = t('cart.subtotal');
   document.getElementById('cart-shipping-label').textContent = t('cart.shipping');
   document.getElementById('cart-note').textContent = t('cart.note');
+  document.getElementById('cart-prep').textContent = t('ship.prep');
   document.getElementById('cart-send').textContent = t('cart.send');
   document.getElementById('cart-wa').textContent = t('cart.orWa');
   document.getElementById('cart-methods').textContent = t('cart.methods');
@@ -744,6 +747,7 @@ function mountCartDrawer() {
       </div>
       <div class="flex justify-between text-plum"><span id="cart-total-label"></span><span id="cart-total" class="font-semibold"></span></div>
       <p id="cart-tbd" class="hidden"></p>
+      <p id="cart-prep" class="text-xs font-semibold text-plum"></p>
       <p id="cart-note" class="text-xs text-plum/70"></p>
       <button type="button" id="cart-send" class="btn-primary w-full justify-center"></button>
       <p id="cart-methods" class="text-[11px] text-center text-plum/60 tracking-wide"></p>
