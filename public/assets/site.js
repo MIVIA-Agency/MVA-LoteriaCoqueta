@@ -64,8 +64,7 @@ const I18N = {
     'opt.colorNote': 'Las fotos de color muestran el diseño Sakura. Todos los diseños vienen en los 8 colores.',
     'coins.label': 'Monedas', 'coins.mix': 'Mixto', 'coins.onlyQ': 'Solo quarters', 'coins.onlyD': 'Solo dimes',
     'coins.usd': 'Dólares (EE. UU.)', 'coins.mxn': 'Pesos mexicanos', 'coins.pesos': 'Pesos MX',
-    'coins.q7': '6 columnas (los quarters son más grandes)', 'coins.mxnMix': '2 de cada: $1 · $2 · $5 · $10',
-    'coins.q7note': 'Una sola moneda grande: caben 6 columnas.',
+    'coins.q7': 'Las 8 columnas, ¡caben con el nuevo organizador!', 'coins.soon': 'Próximamente', 'coins.mxnMix': '2 de cada: $1 · $2 · $5 · $10',
     'coins.p1': '$1 peso', 'coins.p2': '$2 pesos', 'coins.p5': '$5 pesos', 'coins.p10': '$10 pesos',
     'coins.onlyN': 'Solo nickels', 'coins.custom': 'Personalizado', 'coins.customNote': 'Tú eliges las 8 columnas',
     'coins.all8': 'Las 8 columnas', 'coins.left': 'Columnas por asignar: {n}',
@@ -83,7 +82,7 @@ const I18N = {
     'home.piecesTitle': 'También por pieza', 'home.piecesBody': 'Cada pieza del kit se vende por separado.',
     'how.title': 'Cómo funciona el fichero',
     'how.body': 'Todo en un solo bote: tus monedas arriba, tus fichas abajo y la palita siempre a la mano.',
-    'how.1t': 'Organizador de monedas', 'how.1b': '8 columnas: mixto (3 quarters, 3 dimes, 2 nickels), de una sola moneda o repartidas a tu gusto. También para pesos mexicanos.',
+    'how.1t': 'Organizador de monedas', 'how.1b': 'Nuevo organizador más amplio: las 8 columnas caben con cualquier moneda, ¡hasta quarters! Mixto (3 quarters, 3 dimes, 2 nickels), de una sola moneda o repartidas a tu gusto.',
     'how.2t': 'Fichas magnéticas', 'how.2b': 'Debajo del organizador hay espacio para tus 100 fichas, listas para marcar tus cartas.',
     'how.3t': 'Palita magnética', 'how.3b': 'Sale de la base del bote y levanta las fichas de tu tabla en un solo movimiento.',
     'designs.title': 'Diseños', 'designs.body': 'Elige Sakura o Mandala en relieve, o liso. Todos vienen en los 8 colores, y vienen más diseños en camino.',
@@ -163,8 +162,7 @@ const I18N = {
     'opt.colorNote': 'Color photos show the Sakura design. Every design comes in all 8 colors.',
     'coins.label': 'Coins', 'coins.mix': 'Mixed', 'coins.onlyQ': 'Quarters only', 'coins.onlyD': 'Dimes only',
     'coins.usd': 'US dollars', 'coins.mxn': 'Mexican pesos', 'coins.pesos': 'MX pesos',
-    'coins.q7': '6 columns (quarters are bigger)', 'coins.mxnMix': '2 of each: $1 · $2 · $5 · $10',
-    'coins.q7note': 'One big coin only: 6 columns fit.',
+    'coins.q7': 'All 8 columns, they fit in the new organizer!', 'coins.soon': 'Coming soon', 'coins.mxnMix': '2 of each: $1 · $2 · $5 · $10',
     'coins.p1': '$1 peso', 'coins.p2': '$2 pesos', 'coins.p5': '$5 pesos', 'coins.p10': '$10 pesos',
     'coins.onlyN': 'Nickels only', 'coins.custom': 'Custom', 'coins.customNote': 'You pick all 8 columns',
     'coins.all8': 'All 8 columns', 'coins.left': 'Columns left to assign: {n}',
@@ -182,7 +180,7 @@ const I18N = {
     'home.piecesTitle': 'Also sold by the piece', 'home.piecesBody': 'Every piece in the kit is sold separately.',
     'how.title': 'How the fichero works',
     'how.body': 'All in one canister: coins on top, tokens below, and the scoop always within reach.',
-    'how.1t': 'Coin organizer', 'how.1b': '8 columns: mixed (3 quarters, 3 dimes, 2 nickels), a single coin type, or split your way. Mexican pesos too.',
+    'how.1t': 'Coin organizer', 'how.1b': 'New, roomier organizer: all 8 columns fit any coin, even quarters! Mixed (3 quarters, 3 dimes, 2 nickels), a single coin type, or split your way.',
     'how.2t': 'Magnetic tokens', 'how.2b': 'Under the organizer there’s room for your 100 tokens, ready to mark your cards.',
     'how.3t': 'Magnetic scoop', 'how.3b': 'It slides out of the base and picks every token off your board in one sweep.',
     'designs.title': 'Designs', 'designs.body': 'Pick embossed Sakura or Mandala, or go plain. All come in the 8 colors, with more designs on the way.',
@@ -258,15 +256,16 @@ const DESIGNS = [
   { id: 'liso', name: { es: 'Liso', en: 'Plain' }, note: { es: 'Limpio y sencillo, sin diseño', en: 'Clean and simple, no design' }, available: true },
 ];
 
-// The organizer has 8 columns. Big coins (quarters, $10 pesos): at most 6 in any mix, and 6 fill it when used alone.
+// The organizer has 8 columns, and the new, roomier design fits any US coin in all of them.
 // US: q = quarters, d = dimes, n = nickels. MX: p1/p2/p5/p10 = $1/$2/$5/$10 pesos.
 const COIN_SETS = {
   usd: { label: 'coins.usd', coins: [['q', 'coins.q', '25¢'], ['d', 'coins.d', '10¢'], ['n', 'coins.n', '5¢']] },
-  mxn: { label: 'coins.mxn', coins: [['p1', 'coins.p1', '$1'], ['p2', 'coins.p2', '$2'], ['p5', 'coins.p5', '$5'], ['p10', 'coins.p10', '$10']] },
+  // Pesos are off until the new organizer is tested with peso coins.
+  mxn: { label: 'coins.mxn', available: false, coins: [['p1', 'coins.p1', '$1'], ['p2', 'coins.p2', '$2'], ['p5', 'coins.p5', '$5'], ['p10', 'coins.p10', '$10']] },
 };
 const COIN_PRESETS = [
   { id: 'mixto', cur: 'usd', label: 'coins.mix', mix: { q: 3, d: 3, n: 2 } },
-  { id: 'quarters', cur: 'usd', label: 'coins.onlyQ', mix: { q: 6, d: 0, n: 0 } },
+  { id: 'quarters', cur: 'usd', label: 'coins.onlyQ', mix: { q: 8, d: 0, n: 0 } },
   { id: 'dimes', cur: 'usd', label: 'coins.onlyD', mix: { q: 0, d: 8, n: 0 } },
   { id: 'nickels', cur: 'usd', label: 'coins.onlyN', mix: { q: 0, d: 0, n: 8 } },
   { id: 'custom', cur: 'usd', label: 'coins.custom' },
@@ -274,12 +273,10 @@ const COIN_PRESETS = [
   { id: 'custom-mxn', cur: 'mxn', label: 'coins.custom' },
 ];
 const coinPreset = (id) => COIN_PRESETS.find((p) => p.id === id) || COIN_PRESETS[0];
-const BIG_COIN_MAX = 6;
-const onlyBigCoin = (m) => { const used = Object.keys(m).filter((k) => m[k] > 0); return used.length === 1 && (used[0] === 'q' || used[0] === 'p10'); };
-const coinCols = (m) => (onlyBigCoin(m) ? BIG_COIN_MAX : 8);
+const coinCols = () => 8;
 const mixSum = (m) => Object.values(m).reduce((a, b) => a + b, 0);
-const mixFits = (m) => mixSum(m) <= coinCols(m) && (m.q ?? 0) <= BIG_COIN_MAX && (m.p10 ?? 0) <= BIG_COIN_MAX;
-const mixValid = (m) => mixFits(m) && mixSum(m) === coinCols(m);
+const mixFits = (m) => mixSum(m) <= coinCols(m);
+const mixValid = (m) => mixSum(m) === coinCols(m);
 const mixText = (m) => ('q' in m
   ? [m.q && `${m.q} quarters`, m.d && `${m.d} dimes`, m.n && `${m.n} nickels`]
   : COIN_SETS.mxn.coins.map(([k, , abbr]) => m[k] && `${m[k]}×${abbr}`)).filter(Boolean).join(' · ');
@@ -432,9 +429,9 @@ const Cart = {
   get() {
     try {
       const items = (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((i) => productById(i.productId));
-      // Carts saved before quarters-only changed from 7 to 6 columns.
-      for (const i of items) if (i.coins?.preset === 'quarters' && i.coins.mix?.q === 7) i.coins.mix.q = 6;
-      return items;
+      // Carts saved while quarters-only was 6 or 7 columns, and pesos (paused for now).
+      for (const i of items) if (i.coins?.preset === 'quarters') i.coins.mix = { q: 8, d: 0, n: 0 };
+      return items.filter((i) => !String(i.coins?.preset || '').endsWith('-mxn'));
     } catch { return []; }
   },
   save(items) {
