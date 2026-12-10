@@ -48,13 +48,13 @@ const COLORS = {
   'amarillo': { es: 'Amarillo', en: 'Yellow' },
   'azul': { es: 'Azul', en: 'Blue' },
 };
-// Coin organizer: 8 columns; the new, roomier design fits any US coin in all of them. Pesos paused until tested.
+// Coin organizer layouts (made-to-fit spot per coin): Mixto 4Q/3D/2N, 8 quarters, pesos 2/2/2/2.
 const COIN_SETS = {
   usd: { keys: ['q', 'd', 'n'], tag: { q: 'Q', d: 'D', n: 'N' } },
   mxn: { keys: ['p1', 'p2', 'p5', 'p10'], tag: { p1: '×$1', p2: '×$2', p5: '×$5', p10: '×$10' } },
 };
 const COIN_PRESETS = {
-  mixto: { cur: 'usd', name: { es: 'Mixto', en: 'Mixed' }, mix: { q: 3, d: 3, n: 2 } },
+  mixto: { cur: 'usd', name: { es: 'Mixto', en: 'Mixed' }, mix: { q: 4, d: 3, n: 2 } },
   quarters: { cur: 'usd', name: { es: 'Solo quarters', en: 'Quarters only' }, mix: { q: 8, d: 0, n: 0 } },
   dimes: { cur: 'usd', name: { es: 'Solo dimes', en: 'Dimes only' }, mix: { q: 0, d: 8, n: 0 }, hidden: true },
   nickels: { cur: 'usd', name: { es: 'Solo nickels', en: 'Nickels only' }, mix: { q: 0, d: 0, n: 8 }, hidden: true },
@@ -128,8 +128,8 @@ function validateItem(raw, lang) {
     const v = Object.fromEntries(keys.map((k) => [k, mix[k] ?? 0]));
     if (!keys.every((k) => Number.isInteger(v[k]) && v[k] >= 0)) fail('bad coin mix');
     const total = keys.reduce((s, k) => s + v[k], 0);
-    if (preset.cur === 'mxn') fail('peso organizers are coming soon');
-    if (total !== 8) fail('coin columns must add up to 8');
+    // Each offered option has a fixed layout; the hidden custom builders used 8 columns.
+    if (!preset.mix && total !== 8) fail('coin columns must add up to 8');
     if (preset.mix && keys.some((k) => preset.mix[k] !== v[k])) fail('coin mix does not match option');
     details.push(`${L.coins}: ${preset.name[lang]} (${keys.filter((k) => v[k]).map((k) => v[k] + tag[k]).join('/')})`);
   }

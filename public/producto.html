@@ -116,7 +116,7 @@
     const cur = () => coinPreset(state.coins).cur;
     const currentMix = () => coinPreset(state.coins).mix || state.custom[cur()];
     const sumOf = (m) => Object.values(m).reduce((a, b) => a + b, 0);
-    const coinsValid = () => !product.coins || mixValid(currentMix());
+    const coinsValid = () => !product.coins || !!coinPreset(state.coins).mix || mixValid(currentMix());
 
     function bindRadios(groupId, key) {
       document.querySelectorAll(`#${groupId} [role=radio]`).forEach(b => b.addEventListener('click', () => {
@@ -177,7 +177,7 @@
       const sub = (p) => !p.mix ? t('coins.customNote') : p.id === 'mixto' ? mixText(p.mix) : p.id === 'quarters' ? t('coins.q7') : p.id === 'mixto-mxn' ? t('coins.mxnMix') : t('coins.all8');
       document.getElementById('o-coins').innerHTML = presets.map(p => `
         <button type="button" role="radio" class="opt ${p.id === 'custom' ? 'col-span-2' : ''}" data-val="${p.id}">
-          <span class="block font-semibold text-plum">${t(p.label)}${p.id === 'mixto' ? ' <span class="text-rose">3/3/2</span>' : ''}</span>
+          <span class="block font-semibold text-plum">${t(p.label)}${p.id === 'mixto' ? ` <span class="text-rose">${Object.values(p.mix).join('/')}</span>` : ''}</span>
           <span class="block text-xs text-plum/60 mt-0.5">${sub(p)}</span>
         </button>`).join('');
       document.getElementById('coin-steppers').innerHTML = COIN_SETS[c].coins.map(([k, label]) => `
