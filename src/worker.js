@@ -56,11 +56,11 @@ const COIN_SETS = {
 const COIN_PRESETS = {
   mixto: { cur: 'usd', name: { es: 'Mixto', en: 'Mixed' }, mix: { q: 3, d: 3, n: 2 } },
   quarters: { cur: 'usd', name: { es: 'Solo quarters', en: 'Quarters only' }, mix: { q: 8, d: 0, n: 0 } },
-  dimes: { cur: 'usd', name: { es: 'Solo dimes', en: 'Dimes only' }, mix: { q: 0, d: 8, n: 0 } },
-  nickels: { cur: 'usd', name: { es: 'Solo nickels', en: 'Nickels only' }, mix: { q: 0, d: 0, n: 8 } },
-  custom: { cur: 'usd', name: { es: 'Personalizado', en: 'Custom' } },
+  dimes: { cur: 'usd', name: { es: 'Solo dimes', en: 'Dimes only' }, mix: { q: 0, d: 8, n: 0 }, hidden: true },
+  nickels: { cur: 'usd', name: { es: 'Solo nickels', en: 'Nickels only' }, mix: { q: 0, d: 0, n: 8 }, hidden: true },
+  custom: { cur: 'usd', name: { es: 'Personalizado', en: 'Custom' }, hidden: true },
   'mixto-mxn': { cur: 'mxn', name: { es: 'Pesos MX, mixto', en: 'MX pesos, mixed' }, mix: { p1: 2, p2: 2, p5: 2, p10: 2 } },
-  'custom-mxn': { cur: 'mxn', name: { es: 'Pesos MX, personalizado', en: 'MX pesos, custom' } },
+  'custom-mxn': { cur: 'mxn', name: { es: 'Pesos MX, personalizado', en: 'MX pesos, custom' }, hidden: true },
 };
 
 // Free hand delivery area, roughly Peñitas to Mercedes and up to Hargill. Everything else ships by USPS.
@@ -121,6 +121,7 @@ function validateItem(raw, lang) {
   if (product.coins) {
     const c = raw.coins;
     const preset = (c && Object.hasOwn(COIN_PRESETS, c.preset) && COIN_PRESETS[c.preset]) || fail('bad coin option');
+    if (preset.hidden) fail('coin option no longer offered');
     const { keys, tag } = COIN_SETS[preset.cur];
     const mix = c.mix && typeof c.mix === 'object' ? c.mix : fail('bad coin mix');
     if (Object.keys(mix).some((k) => !keys.includes(k))) fail('bad coin mix');

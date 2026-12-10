@@ -173,7 +173,7 @@
       const c = cur();
       document.getElementById('o-cur').innerHTML = Object.entries(COIN_SETS).map(([id, set]) => `
         <button type="button" role="radio" class="px-4 py-1.5 rounded-full text-sm font-semibold transition ${id === c ? 'bg-plum text-cream' : 'text-plum/70'} ${set.available === false ? 'opacity-50 cursor-not-allowed' : ''}" aria-checked="${id === c}" data-cur="${id}" ${set.available === false ? 'disabled' : ''}>${t(set.label)}${set.available === false ? ` <span class="text-xs font-normal">· ${t('coins.soon')}</span>` : ''}</button>`).join('');
-      const presets = COIN_PRESETS.filter(p => p.cur === c);
+      const presets = COIN_PRESETS.filter(p => p.cur === c && !p.hidden);
       const sub = (p) => !p.mix ? t('coins.customNote') : p.id === 'mixto' ? mixText(p.mix) : p.id === 'quarters' ? t('coins.q7') : p.id === 'mixto-mxn' ? t('coins.mxnMix') : t('coins.all8');
       document.getElementById('o-coins').innerHTML = presets.map(p => `
         <button type="button" role="radio" class="opt ${p.id === 'custom' ? 'col-span-2' : ''}" data-val="${p.id}">

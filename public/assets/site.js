@@ -82,7 +82,7 @@ const I18N = {
     'home.piecesTitle': 'También por pieza', 'home.piecesBody': 'Cada pieza del kit se vende por separado.',
     'how.title': 'Cómo funciona el fichero',
     'how.body': 'Todo en un solo bote: tus monedas arriba, tus fichas abajo y la palita siempre a la mano.',
-    'how.1t': 'Organizador de monedas', 'how.1b': 'Nuevo organizador más amplio: las 8 columnas caben con cualquier moneda, ¡hasta quarters! Mixto (3 quarters, 3 dimes, 2 nickels), de una sola moneda o repartidas a tu gusto.',
+    'how.1t': 'Organizador de monedas', 'how.1b': 'Nuevo organizador más amplio, ¡caben 8 columnas de quarters! Elige mixto (3 quarters, 3 dimes, 2 nickels) o las 8 columnas de quarters.',
     'how.2t': 'Fichas magnéticas', 'how.2b': 'Debajo del organizador hay espacio para tus 100 fichas, listas para marcar tus cartas.',
     'how.3t': 'Palita magnética', 'how.3b': 'Sale de la base del bote y levanta las fichas de tu tabla en un solo movimiento.',
     'designs.title': 'Diseños', 'designs.body': 'Elige Sakura o Mandala en relieve, o liso. Todos vienen en los 8 colores, y vienen más diseños en camino.',
@@ -180,7 +180,7 @@ const I18N = {
     'home.piecesTitle': 'Also sold by the piece', 'home.piecesBody': 'Every piece in the kit is sold separately.',
     'how.title': 'How the fichero works',
     'how.body': 'All in one canister: coins on top, tokens below, and the scoop always within reach.',
-    'how.1t': 'Coin organizer', 'how.1b': 'New, roomier organizer: all 8 columns fit any coin, even quarters! Mixed (3 quarters, 3 dimes, 2 nickels), a single coin type, or split your way.',
+    'how.1t': 'Coin organizer', 'how.1b': 'New, roomier organizer that fits 8 columns of quarters! Choose mixed (3 quarters, 3 dimes, 2 nickels) or all 8 columns of quarters.',
     'how.2t': 'Magnetic tokens', 'how.2b': 'Under the organizer there’s room for your 100 tokens, ready to mark your cards.',
     'how.3t': 'Magnetic scoop', 'how.3b': 'It slides out of the base and picks every token off your board in one sweep.',
     'designs.title': 'Designs', 'designs.body': 'Pick embossed Sakura or Mandala, or go plain. All come in the 8 colors, with more designs on the way.',
@@ -263,14 +263,15 @@ const COIN_SETS = {
   // Pesos are off until the new organizer is tested with peso coins.
   mxn: { label: 'coins.mxn', available: false, coins: [['p1', 'coins.p1', '$1'], ['p2', 'coins.p2', '$2'], ['p5', 'coins.p5', '$5'], ['p10', 'coins.p10', '$10']] },
 };
+// Offered today: Mixto and quarters only (US), Mixto (pesos). The rest are kept, hidden, to bring back later.
 const COIN_PRESETS = [
   { id: 'mixto', cur: 'usd', label: 'coins.mix', mix: { q: 3, d: 3, n: 2 } },
   { id: 'quarters', cur: 'usd', label: 'coins.onlyQ', mix: { q: 8, d: 0, n: 0 } },
-  { id: 'dimes', cur: 'usd', label: 'coins.onlyD', mix: { q: 0, d: 8, n: 0 } },
-  { id: 'nickels', cur: 'usd', label: 'coins.onlyN', mix: { q: 0, d: 0, n: 8 } },
-  { id: 'custom', cur: 'usd', label: 'coins.custom' },
+  { id: 'dimes', cur: 'usd', label: 'coins.onlyD', mix: { q: 0, d: 8, n: 0 }, hidden: true },
+  { id: 'nickels', cur: 'usd', label: 'coins.onlyN', mix: { q: 0, d: 0, n: 8 }, hidden: true },
+  { id: 'custom', cur: 'usd', label: 'coins.custom', hidden: true },
   { id: 'mixto-mxn', cur: 'mxn', label: 'coins.mix', mix: { p1: 2, p2: 2, p5: 2, p10: 2 } },
-  { id: 'custom-mxn', cur: 'mxn', label: 'coins.custom' },
+  { id: 'custom-mxn', cur: 'mxn', label: 'coins.custom', hidden: true },
 ];
 const coinPreset = (id) => COIN_PRESETS.find((p) => p.id === id) || COIN_PRESETS[0];
 const coinCols = () => 8;
@@ -431,7 +432,7 @@ const Cart = {
       const items = (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((i) => productById(i.productId));
       // Carts saved while quarters-only was 6 or 7 columns, and pesos (paused for now).
       for (const i of items) if (i.coins?.preset === 'quarters') i.coins.mix = { q: 8, d: 0, n: 0 };
-      return items.filter((i) => !String(i.coins?.preset || '').endsWith('-mxn'));
+      return items.filter((i) => !i.coins || (COIN_SETS[coinPreset(i.coins.preset).cur].available !== false && !coinPreset(i.coins.preset).hidden));
     } catch { return []; }
   },
   save(items) {
