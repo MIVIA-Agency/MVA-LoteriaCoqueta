@@ -337,7 +337,7 @@ const PRODUCTS = [
     card: { es: 'Las Botanas', en: 'The Snack Box' }, name: { es: 'Contenedor para snacks', en: 'Snack container' },
     image: 'assets/piezas/contenedor-snacks/rosa-bebe.jpg',
     short: { es: 'Contenedor redondo con tapa para tus botanas.', en: 'Round lidded container for your snacks.' },
-    description: { es: 'Contenedor redondo con tapa para tener tus botanas a la mano mientras juegas.', en: 'A round lidded container to keep your snacks handy while you play.' },
+    description: { es: 'Contenedor redondo con tapa para tener tus botanas a la mano mientras juegas. Úsalo con botanas en su bolsita o empaque, o ponle una bolsita o servilleta adentro.', en: 'A round lidded container to keep your snacks handy while you play. Use it with snacks in their bag or wrapper, or line it with a small bag or napkin.' },
   },
   {
     id: 'porta-desinfectante', num: 6, group: 'pieces', price: 4.99, dims: { box: [54, 52, 35] },
