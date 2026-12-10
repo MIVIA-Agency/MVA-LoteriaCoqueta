@@ -321,46 +321,57 @@ const PRODUCTS = [
       { id: 'grande', name: { es: 'Grande', en: 'Large' }, price: 14.99, available: false },
     ],
     card: { es: 'La Caja', en: 'The Card Box' }, name: { es: 'Caja para cartas', en: 'Card box' },
-    image: 'assets/piezas/caja-cartas.jpg',
+    image: 'assets/piezas/caja-cartas/rosa-bebe.jpg',
     short: { es: 'Caja con tapa para guardar tus tablas y cartas.', en: 'Lidded box to keep your boards and cards.' },
     description: { es: 'Caja con tapa para guardar tus tablas y tu baraja de lotería, con el diseño en relieve en la tapa y los costados. El tamaño grande viene pronto.', en: 'A lidded box for your lotería boards and deck, with the design embossed on the lid and sides. The large size is coming soon.' },
   },
   {
     id: 'porta-bebida', num: 4, group: 'pieces', price: 14.99, dims: { cyl: [80, 130] },
     card: { es: 'El Porta Bebida', en: 'The Can Holder' }, name: { es: 'Porta bebida', en: 'Can holder' },
-    image: 'assets/piezas/porta-bebida.jpg',
+    image: 'assets/piezas/porta-bebida/rosa-bebe.jpg',
     short: { es: 'Para tu lata de soda, con asa.', en: 'For your soda can, with a handle.' },
     description: { es: 'Porta bebida con asa para tu lata de soda, a juego con el resto de tu set.', en: 'A can holder with a handle for your soda, matching the rest of your set.' },
   },
   {
     id: 'contenedor-snacks', num: 5, group: 'pieces', price: 5.99, dims: { cyl: [89, 63] },
     card: { es: 'Las Botanas', en: 'The Snack Box' }, name: { es: 'Contenedor para snacks', en: 'Snack container' },
-    image: 'assets/piezas/contenedor-snacks.jpg',
+    image: 'assets/piezas/contenedor-snacks/rosa-bebe.jpg',
     short: { es: 'Contenedor redondo con tapa para tus botanas.', en: 'Round lidded container for your snacks.' },
     description: { es: 'Contenedor redondo con tapa para tener tus botanas a la mano mientras juegas.', en: 'A round lidded container to keep your snacks handy while you play.' },
   },
   {
     id: 'porta-desinfectante', num: 6, group: 'pieces', price: 4.99, dims: { box: [54, 52, 35] },
     card: { es: 'El Desinfectante', en: 'The Sanitizer' }, name: { es: 'Porta desinfectante', en: 'Hand sanitizer holder' },
-    image: 'assets/piezas/porta-desinfectante.jpg',
+    image: 'assets/piezas/porta-desinfectante/rosa-bebe.jpg',
     short: { es: 'Contenedor chico para tu gel antibacterial.', en: 'Small holder for your hand sanitizer.' },
     description: { es: 'Contenedor chico para tener tu desinfectante de manos a la mano en la mesa.', en: 'A small holder to keep your hand sanitizer within reach at the table.' },
   },
   {
     id: 'colgador-bolsa', num: 7, group: 'pieces', price: 4.99,
     card: { es: 'El Colgador', en: 'The Purse Hook' }, name: { es: 'Colgador de bolsa', en: 'Purse hook' },
-    image: 'assets/piezas/colgador-bolsa.jpg',
+    image: 'assets/piezas/colgador-bolsa/rosa-bebe.jpg',
     short: { es: 'Cuelga tu bolsa de la mesa mientras juegas.', en: 'Hang your purse off the table while you play.' },
     description: { es: 'Colgador para la orilla de la mesa: tu bolsa queda cerca y fuera del piso.', en: 'Hooks onto the table edge so your purse stays close and off the floor.' },
   },
   {
     id: 'abre-latas', num: 8, group: 'pieces', price: 4.99, dims: { cyl: [52, 7.1] },
     card: { es: 'El Abre Latas', en: 'The Can Opener' }, name: { es: 'Llavero abre latas', en: 'Keychain can opener' },
-    image: 'assets/piezas/abre-latas.jpg',
+    image: 'assets/piezas/abre-latas/rosa-bebe.jpg',
     short: { es: 'Llavero de flor para abrir tu lata sin lastimarte las uñas.', en: 'Flower keychain that opens your can without ruining your nails.' },
     description: { es: 'Llavero abre latas a juego: ábrete la soda sin lastimarte las uñas y tráelo siempre con tus llaves.', en: 'A matching keychain can opener: open your soda without ruining your nails and keep it on your keys.' },
   },
 ];
+
+// Per-color photos of each piece (Sakura design), in assets/piezas/<product id>/<color id>.jpg.
+// Products or colors without one fall back to the kit photo in that color.
+const ALL_COLORS = COLORS.map((c) => c.id);
+const COLOR_PHOTOS = {
+  'fichero': ALL_COLORS, 'porta-bebida': ALL_COLORS, 'contenedor-snacks': ALL_COLORS, 'abre-latas': ALL_COLORS,
+  'caja-cartas': ALL_COLORS, 'porta-desinfectante': ALL_COLORS, 'colgador-bolsa': ALL_COLORS.filter((c) => c !== 'verde'),
+};
+const hasColorPhoto = (p, c) => !!COLOR_PHOTOS[p.id]?.includes(c);
+const colorPhoto = (p, c) => (hasColorPhoto(p, c) ? `assets/piezas/${p.id}/${c}.jpg` : `assets/colores/${c}.jpg`);
+const itemPhoto = (i) => { const p = productById(i.productId); return hasColorPhoto(p, i.color) ? colorPhoto(p, i.color) : p.image; };
 
 // Shipping promo. Through Dec 31 2026 (Texas time): any order with a kit or fichero ships free.
 // From Jan 1 2027: free shipping on orders of $65 or more. The worker applies the same rule.
@@ -602,7 +613,7 @@ function renderCartDrawer() {
       return `
       <div class="flex gap-4 py-4 border-b border-plum/10">
         <div class="relative w-16 h-16 shrink-0">
-          <img src="${p.image}" alt="" class="w-16 h-16 rounded-xl object-cover">
+          <img src="${itemPhoto(i)}" alt="" class="w-16 h-16 rounded-xl object-cover">
           <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-2 border-white shadow" style="background:${colorById(i.color).hex}"></span>
         </div>
         <div class="flex-1 min-w-0">

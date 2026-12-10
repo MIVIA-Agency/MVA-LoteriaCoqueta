@@ -108,7 +108,11 @@
       el.textContent = visible.includes(el) ? (visible.indexOf(el) + 1) + '.' : '';
     });
 
-    const thumbs = [{ src: product.image, mode: 'product' }, ...COLORS.map(c => ({ src: `assets/colores/${c.id}.jpg`, mode: 'color', color: c.id }))];
+    // Pieces whose main photo is already one of the color photos only show the 8 color thumbnails.
+    const colorThumbs = COLORS.map(c => ({ src: colorPhoto(product, c.id), mode: 'color', color: c.id }));
+    const mainIsColor = colorThumbs.some(th => th.src === product.image);
+    const thumbs = mainIsColor ? colorThumbs : [{ src: product.image, mode: 'product' }, ...colorThumbs];
+    if (mainIsColor) state.imageMode = 'color';
     const cur = () => coinPreset(state.coins).cur;
     const currentMix = () => coinPreset(state.coins).mix || state.custom[cur()];
     const sumOf = (m) => Object.values(m).reduce((a, b) => a + b, 0);
@@ -234,7 +238,7 @@
       const img = document.getElementById('main-img');
       const cap = document.getElementById('img-caption');
       if (state.imageMode === 'color') {
-        img.src = `assets/colores/${state.color}.jpg`;
+        img.src = colorPhoto(product, state.color);
         img.alt = labels.color;
         cap.textContent = labels.color;
       } else {
