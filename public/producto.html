@@ -198,7 +198,7 @@
       document.querySelectorAll('[data-coin]').forEach(b => b.addEventListener('click', () => {
         const mix = state.custom[cur()], k = b.dataset.coin;
         const next = { ...mix, [k]: mix[k] + Number(b.dataset.d) };
-        if (next[k] < 0 || sumOf(next) > coinCols(next)) return;
+        if (next[k] < 0 || !mixFits(next)) return;
         state.custom[cur()] = next;
         update();
       }));

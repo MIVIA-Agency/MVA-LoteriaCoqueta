@@ -48,14 +48,14 @@ const COLORS = {
   'amarillo': { es: 'Amarillo', en: 'Yellow' },
   'azul': { es: 'Azul', en: 'Blue' },
 };
-// Coin organizer: 8 columns. Quarters only fits 7 (bigger coins), and 7 × $10 pesos fill it completely.
+// Coin organizer: 8 columns. Quarters or $10 pesos: at most 6, and 6 fill it when used alone.
 const COIN_SETS = {
   usd: { keys: ['q', 'd', 'n'], tag: { q: 'Q', d: 'D', n: 'N' } },
   mxn: { keys: ['p1', 'p2', 'p5', 'p10'], tag: { p1: '×$1', p2: '×$2', p5: '×$5', p10: '×$10' } },
 };
 const COIN_PRESETS = {
   mixto: { cur: 'usd', name: { es: 'Mixto', en: 'Mixed' }, mix: { q: 3, d: 3, n: 2 } },
-  quarters: { cur: 'usd', name: { es: 'Solo quarters', en: 'Quarters only' }, mix: { q: 7, d: 0, n: 0 } },
+  quarters: { cur: 'usd', name: { es: 'Solo quarters', en: 'Quarters only' }, mix: { q: 6, d: 0, n: 0 } },
   dimes: { cur: 'usd', name: { es: 'Solo dimes', en: 'Dimes only' }, mix: { q: 0, d: 8, n: 0 } },
   nickels: { cur: 'usd', name: { es: 'Solo nickels', en: 'Nickels only' }, mix: { q: 0, d: 0, n: 8 } },
   custom: { cur: 'usd', name: { es: 'Personalizado', en: 'Custom' } },
@@ -127,7 +127,10 @@ function validateItem(raw, lang) {
     const v = Object.fromEntries(keys.map((k) => [k, mix[k] ?? 0]));
     if (!keys.every((k) => Number.isInteger(v[k]) && v[k] >= 0)) fail('bad coin mix');
     const total = keys.reduce((s, k) => s + v[k], 0);
-    const need = (total > 0 && (v.q ?? 0) === total) || (v.p10 ?? 0) >= 7 ? 7 : 8;
+    // Big coins (quarters, $10 pesos): at most 6 in any mix, and 6 fill the organizer when used alone.
+    if ((v.q ?? 0) > 6 || (v.p10 ?? 0) > 6) fail('at most 6 columns of quarters or $10 pesos');
+    const used = keys.filter((k) => v[k] > 0);
+    const need = used.length === 1 && (used[0] === 'q' || used[0] === 'p10') ? 6 : 8;
     if (total !== need) fail(`coin columns must add up to ${need}`);
     if (preset.mix && keys.some((k) => preset.mix[k] !== v[k])) fail('coin mix does not match option');
     details.push(`${L.coins}: ${preset.name[lang]} (${keys.filter((k) => v[k]).map((k) => v[k] + tag[k]).join('/')})`);
