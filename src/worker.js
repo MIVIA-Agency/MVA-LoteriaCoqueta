@@ -15,7 +15,7 @@
 
 // grams / mm are the bare piece. TODO: replace with packed weights once the client weighs them.
 const CATALOG = {
-  'kit-completo': { name: { es: 'Kit completo', en: 'Complete kit' }, cents: 6999, coins: true, freeShipping: true },
+  'kit-completo': { name: { es: 'Kit completo', en: 'Complete kit' }, cents: 6999, coins: true, freeShipping: true, soldOut: true }, // sold out for now (same as site.js)
   'fichero': { name: { es: 'Fichero', en: 'Fichero (token canister)' }, cents: 3999, coins: true, freeShipping: true },
   'caja-cartas': {
     name: { es: 'Caja para cartas', en: 'Card box' },
@@ -108,6 +108,7 @@ const fail = (msg) => { throw new BadRequest(msg); };
 /** Checks one cart line against the catalog and returns what to charge and ship for it. */
 function validateItem(raw, lang) {
   const product = CATALOG[raw?.productId] || fail('unknown product');
+  if (product.soldOut) fail('product sold out');
   const qty = Number(raw.qty);
   if (!Number.isInteger(qty) || qty < 1 || qty > 20) fail('bad quantity');
   const d = DESIGNS[raw.design] || fail('bad design');

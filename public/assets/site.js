@@ -9,12 +9,13 @@ const CONFIG = {
 };
 
 /* ---------- Language ---------- */
-let LANG = localStorage.getItem('lc_lang') || 'es';
+// No saved choice yet: English browsers open in English, everyone else in Spanish.
+let LANG = localStorage.getItem('lc_lang') || (/^en\b/i.test(navigator.language || '') ? 'en' : 'es');
 document.documentElement.lang = LANG;
 
 const I18N = {
   es: {
-    'announce': '🎄 Temporada navideña: envío gratis en kits y ficheros hasta el 31 de dic.',
+    'announce': '🎄 Temporada navideña: envío gratis en ficheros hasta el 31 de dic.',
     'nav.home': 'Inicio', 'nav.products': 'Productos', 'nav.contact': 'Contacto',
     'title.home': 'Lotería Coqueta | Ficheros y kits de lotería',
     'title.products': 'Productos | Lotería Coqueta',
@@ -76,7 +77,7 @@ const I18N = {
     'hero.t1': 'La lotería de siempre,', 'hero.t2': 'bien coqueta.',
     'hero.body': 'Ficheros con organizador de monedas, fichas magnéticas y kits completos a juego. Elige tu diseño, tu color y cómo guardas tus monedas.',
     'hero.cta': 'Ver productos', 'hero.how': 'Cómo funciona', 'hero.colors': '8 colores disponibles',
-    'hero.cardPrice': '$69.99 USD · envío gratis 🎄',
+    'hero.cardPrice': '$39.99 USD · envío gratis 🎄', 'stock.out': 'Agotado', 'stock.outNote': 'El kit completo está agotado por ahora. Puedes armar tu set con el fichero y las piezas sueltas.',
     'hero.rgv': '🚗 Entrega local más rápida de Peñitas a Mercedes (McAllen, Edinburg, Weslaco y más)',
     'home.kicker': '¡Corre y se va!', 'home.products': 'Nuestros productos', 'home.all': 'Ver todos los productos',
     'home.piecesTitle': 'También por pieza', 'home.piecesBody': 'Cada pieza del kit se vende por separado.',
@@ -112,7 +113,7 @@ const I18N = {
     'msg.subjOrder': 'Pedido de {name}', 'msg.subjMsg': 'Mensaje de {name}',
   },
   en: {
-    'announce': '🎄 Holiday season: free shipping on kits & ficheros through Dec 31',
+    'announce': '🎄 Holiday season: free shipping on ficheros through Dec 31',
     'nav.home': 'Home', 'nav.products': 'Shop', 'nav.contact': 'Contact',
     'title.home': 'Lotería Coqueta | Lotería ficheros and kits',
     'title.products': 'Shop | Lotería Coqueta',
@@ -175,7 +176,7 @@ const I18N = {
     'hero.t1': 'The lotería you love,', 'hero.t2': 'made coqueta.',
     'hero.body': 'Token canisters with coin organizers, magnetic tokens and full matching kits. Choose your design, your color and how you store your coins.',
     'hero.cta': 'Shop now', 'hero.how': 'How it works', 'hero.colors': '8 colors available',
-    'hero.cardPrice': '$69.99 USD · free shipping 🎄',
+    'hero.cardPrice': '$39.99 USD · free shipping 🎄', 'stock.out': 'Sold out', 'stock.outNote': 'The complete kit is sold out for now. You can build your set with the fichero and the loose pieces.',
     'home.kicker': '¡Corre y se va!', 'home.products': 'Our products', 'home.all': 'See all products',
     'home.piecesTitle': 'Also sold by the piece', 'home.piecesBody': 'Every piece in the kit is sold separately.',
     'how.title': 'How the fichero works',
@@ -288,7 +289,7 @@ const coinsText = (c) => {
 
 const PRODUCTS = [
   {
-    id: 'kit-completo', num: 1, group: 'sets', price: 69.99, shipIncluded: true,
+    id: 'kit-completo', num: 2, group: 'sets', price: 69.99, shipIncluded: true, soldOut: true, // sold out for now (takes too long to make)
     card: { es: 'El Kit Completo', en: 'The Complete Kit' },
     name: { es: 'Kit completo', en: 'Complete kit' },
     image: 'assets/kit-sakura-rosa.jpg',
@@ -304,7 +305,7 @@ const PRODUCTS = [
     coins: true,
   },
   {
-    id: 'fichero', num: 2, group: 'sets', price: 39.99, shipIncluded: true, dims: { cyl: [114, 127], extra: 170 },
+    id: 'fichero', num: 1, group: 'sets', price: 39.99, shipIncluded: true, dims: { cyl: [114, 127], extra: 170 },
     card: { es: 'El Fichero', en: 'The Fichero' },
     name: { es: 'Fichero', en: 'Fichero (token canister)' },
     image: 'assets/fichero-sakura-mandala.jpg',
@@ -384,14 +385,14 @@ if (!HOLIDAY) {
   Object.assign(I18N.es, {
     'announce': 'Envío gratis en pedidos de $65 o más · Enviamos a todo EE. UU.',
     'ship.included': 'Envío gratis', 'ship.tbd': 'Envío gratis en pedidos de $65 o más',
-    'hero.cardPrice': '$69.99 USD · envío gratis',
+    'hero.cardPrice': '$39.99 USD',
     'cart.note': 'Envío gratis en pedidos de $65 o más. De Peñitas a Mercedes te lo llevamos nosotros, más rápido.',
     'ship.free': '✿ Envío gratis: tu pedido es de $65 o más.',
   });
   Object.assign(I18N.en, {
     'announce': 'Free shipping on orders of $65 or more · We ship anywhere in the US',
     'ship.included': 'Free shipping', 'ship.tbd': 'Free shipping on orders of $65+',
-    'hero.cardPrice': '$69.99 USD · free shipping',
+    'hero.cardPrice': '$39.99 USD',
     'cart.note': 'Free shipping on orders of $65 or more. From Peñitas to Mercedes we deliver it ourselves, faster.',
     'ship.free': '✿ Free shipping: your order is $65 or more.',
   });
@@ -406,11 +407,11 @@ if (!HOLIDAY) {
 const RUSH = Date.now() < Date.parse('2026-12-26T06:00:00Z');
 if (RUSH) {
   Object.assign(I18N.es, {
-    'announce': '🎄 Por alta demanda, ya no garantizamos entrega antes de Navidad en pedidos nuevos (en el Valle es más probable) · Cerrado el 25 de dic. · Envío gratis en kits y ficheros hasta el 31 de dic.',
+    'announce': '🎄 Por alta demanda, ya no garantizamos entrega antes de Navidad en pedidos nuevos (en el Valle es más probable) · Cerrado el 25 de dic. · Envío gratis en ficheros hasta el 31 de dic.',
     'ship.prep': '⏱ Por alta demanda, tu pedido puede tardar más de lo normal y no garantizamos que llegue antes de Navidad. De Peñitas a Mercedes es más probable porque lo entregamos nosotros. Cerrado el 25 de dic.',
   });
   Object.assign(I18N.en, {
-    'announce': '🎄 Due to high demand, new orders are no longer guaranteed to arrive by Christmas (more likely in the Valley) · Closed Dec 25 · Free shipping on kits & ficheros through Dec 31',
+    'announce': '🎄 Due to high demand, new orders are no longer guaranteed to arrive by Christmas (more likely in the Valley) · Closed Dec 25 · Free shipping on ficheros through Dec 31',
     'ship.prep': "⏱ Due to high demand, your order may take longer than usual and we can't guarantee it arrives by Christmas. From Peñitas to Mercedes it's more likely, since we deliver it ourselves. Closed Dec 25.",
   });
 }
@@ -432,6 +433,7 @@ function dimsText(d) {
   }
   return `${d.box.join(' × ')} mm (${d.box.map(inch).join(' × ')} in)`;
 }
+PRODUCTS.sort((a, b) => (a.soldOut ? 1 : 0) - (b.soldOut ? 1 : 0)); // sold-out products go last (stable sort keeps the rest in order)
 const productById = (id) => PRODUCTS.find((p) => p.id === id);
 const colorById = (id) => COLORS.find((c) => c.id === id);
 const designById = (id) => DESIGNS.find((d) => d.id === id);
@@ -443,7 +445,7 @@ const CART_KEY = 'lc_cart_v2';
 const Cart = {
   get() {
     try {
-      const items = (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((i) => productById(i.productId));
+      const items = (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((i) => productById(i.productId) && !productById(i.productId).soldOut);
       // Carts saved while quarters-only was 6 or 7 columns, and pesos (paused for now).
       for (const i of items) { const p = i.coins && coinPreset(i.coins.preset); if (p?.mix) i.coins.mix = { ...p.mix }; }
       return items.filter((i) => !i.coins || (COIN_SETS[coinPreset(i.coins.preset).cur].available !== false && !coinPreset(i.coins.preset).hidden));
@@ -859,8 +861,9 @@ function productCard(p) {
       <span class="text-lg font-semibold">${p.num}</span>
       <span class="text-sm font-semibold">${priceLabel(p)}</span>
     </div>
-    <div class="aspect-[4/3] overflow-hidden rounded-md bg-blush/30">
-      <img src="${p.image}" alt="${escapeHtml(L(p.name))}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy">
+    <div class="relative aspect-[4/3] overflow-hidden rounded-md bg-blush/30">
+      <img src="${p.image}" alt="${escapeHtml(L(p.name))}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ${p.soldOut ? 'grayscale opacity-60' : ''}" loading="lazy">
+      ${p.soldOut ? `<span class="absolute top-2 left-2 bg-plum text-cream text-xs font-semibold uppercase tracking-wide px-3 py-1 rounded-full">${t('stock.out')}</span>` : ''}
     </div>
     <p class="loteria-title">${L(p.card)}</p>
     <p class="text-sm text-plum/75 text-center px-2 pb-1">${L(p.short)}</p>
