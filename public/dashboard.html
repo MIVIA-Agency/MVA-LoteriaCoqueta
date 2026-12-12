@@ -137,7 +137,7 @@ function confirmMsg(o) {
   const L = o.lang, es = L === 'es', items = o.items;
   const upgraded = items.some((i) => i.from && i.org !== 'pers' && i.org !== 'old'), pers = items.some((i) => i.org === 'pers');
   let m = es ? `¡Hola ${o.first}! 🌸 Te escribo de parte de Lotería Coqueta para confirmar tu pedido:\n\n`
-             : `Hi ${o.first}! 🌸 This is Lotería Coqueta, writing to confirm your order:\n\n`;
+             : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta, writing to confirm your order:\n\n`;
   m += items.map((i) => itemLine(i, L)).join('\n') + '\n\n';
   if (upgraded) m += es
     ? `✨ ¡Buenas noticias! Mejoramos nuestro organizador de monedas: ahora cada moneda tiene su lugar a la medida y cabe más. Tu pedido ya viene con la versión nueva (arriba ya aparece actualizado).\n\n`
@@ -161,11 +161,11 @@ function nextMsg(o) {
   const es = o.lang === 'es';
   if (o.del !== 'ship') return es
     ? `¡Hola ${o.first}! 🌸 Tu pedido de Lotería Coqueta ya está listo. 🎁 ¿Qué día y hora te queda bien para entregártelo en ${addrText(o)}?`
-    : `Hi ${o.first}! 🌸 Your Lotería Coqueta order is ready. 🎁 What day and time works best for us to deliver it to ${addrText(o)}?`;
+    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is ready. 🎁 What day and time works best for us to deliver it to ${addrText(o)}?`;
   const t = o.s.track || '________', url = `https://tools.usps.com/go/TrackConfirmAction?tLabels=${t}`;
   return es
     ? `¡Hola ${o.first}! 🌸 Tu pedido de Lotería Coqueta ya va en camino por USPS. 📦\n\nNúmero de rastreo: ${t}\nRastréalo aquí: ${url}\n\nPuede decir "Label created" hasta que USPS lo escanee. ¡Gracias por tu compra! 🎄💕`
-    : `Hi ${o.first}! 🌸 Your Lotería Coqueta order is on its way with USPS. 📦\n\nTracking number: ${t}\nTrack it here: ${url}\n\nIt may say "Label created" until USPS scans it. Thank you for your order! 🎄💕`;
+    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is on its way with USPS. 📦\n\nTracking number: ${t}\nTrack it here: ${url}\n\nIt may say "Label created" until USPS scans it. Thank you for your order! 🎄💕`;
 }
 
 /* ---------- Data ---------- */
@@ -227,6 +227,10 @@ async function save(o, patch) {
 /* ---------- UI ---------- */
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const wa = (o, text) => `https://wa.me/1${o.phone}?text=${encodeURIComponent(text)}`;
+// Opens a Gmail draft (in whichever Gmail account is signed in) for customers without WhatsApp.
+const SUBJ = { es: ['Tu pedido de Lotería Coqueta 🌸', 'Tu pedido de Lotería Coqueta va en camino 📦', 'Tu pedido de Lotería Coqueta está listo 🎁'],
+               en: ['Your Lotería Coqueta order 🌸', 'Your Lotería Coqueta order is on its way 📦', 'Your Lotería Coqueta order is ready 🎁'] };
+const mail = (o, text, which) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(o.email)}&su=${encodeURIComponent(SUBJ[o.lang][which])}&body=${encodeURIComponent(text + '\n\nLotería Coqueta\nloteriacoqueta.com')}`;
 const fmtDate = (d) => d.toLocaleString('es-MX', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
 const fmtPhone = (p) => p.length === 10 ? `(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}` : p;
 
@@ -266,8 +270,10 @@ function card(o) {
     </div>
     <div class="actions">
       ${o.phone ? `<a class="wa" data-wa="confirm" href="${wa(o, cm)}" target="_blank">WhatsApp: confirmación</a>` : ''}
+      ${o.email ? `<a data-wa="confirm" href="${mail(o, cm, 0)}" target="_blank">✉️ Correo: confirmación</a>` : ''}
       <button data-copy="c">Copiar confirmación</button>
       ${o.hold ? '' : `${o.phone ? `<a class="wa" href="${wa(o, nm)}" target="_blank">WhatsApp: ${o.del === 'ship' ? 'rastreo' : 'ya está listo'}</a>` : ''}
+      ${o.email ? `<a href="${mail(o, nm, o.del === 'ship' ? 1 : 2)}" target="_blank">✉️ Correo: ${o.del === 'ship' ? 'rastreo' : 'listo'}</a>` : ''}
       <button data-copy="n">Copiar ${o.del === 'ship' ? 'rastreo' : 'listo'}</button>
       ${o.del === 'ship' ? `<input placeholder="Número de rastreo" data-k="track" value="${esc(s.track || '')}">` : ''}`}
     </div>
