@@ -74,7 +74,33 @@ async function allState(env) {
   return state;
 }
 
-const FIELDS = { msg: 'b', made: 'b', out: 'b', asap: 'b', old: 'b', track: 's', choice: 's', del: 's', note: 's' };
+// Orders typed in by hand (TikTok, Facebook, in person...): one KV value per order, key "m:<id>".
+async function manualOrders(env) {
+  const keys = [];
+  let cursor;
+  do {
+    const r = await env.DASHBOARD.list({ prefix: 'm:', cursor });
+    keys.push(...r.keys.map((k) => k.name));
+    cursor = r.list_complete ? undefined : r.cursor;
+  } while (cursor);
+  const vals = await Promise.all(keys.map((k) => env.DASHBOARD.get(k, 'json')));
+  return vals.filter(Boolean);
+}
+const str = (v, n) => String(v ?? '').slice(0, n);
+function cleanManual(o) {
+  const items = (Array.isArray(o.items) ? o.items : []).slice(0, 40).map((i) => ({
+    p: str(i.p, 40), d: str(i.d, 30), c: str(i.c, 30), org: str(i.org, 10), qty: Math.min(50, Math.max(1, parseInt(i.qty, 10) || 1)),
+  }));
+  return {
+    name: str(o.name, 80), phone: str(o.phone, 20).replace(/\D/g, '').slice(-10), email: str(o.email, 120),
+    origin: str(o.origin, 30), lang: o.lang === 'en' ? 'en' : 'es', del: str(o.del, 10),
+    addr: { line1: str(o.addr?.line1, 120), line2: str(o.addr?.line2, 60), city: str(o.addr?.city, 60), state: str(o.addr?.state, 4), zip: str(o.addr?.zip, 10) },
+    items, total: Math.max(0, Math.round(Number(o.total) * 100) || 0), pay: o.pay === 'paid' ? 'paid' : 'cod', method: str(o.method, 30),
+    notes: str(o.notes, 800), created: Number(o.created) || Math.floor(Date.now() / 1000),
+  };
+}
+
+const FIELDS = { msg: 'b', made: 'b', out: 'b', asap: 'b', old: 'b', paid: 'b', track: 's', choice: 's', del: 's', note: 's' };
 
 export async function handleDashboard(request, env, localZips) {
   if (!env.STRIPE_READ_KEY || !env.DASHBOARD_PASSWORD || !env.DASHBOARD) return json({ error: 'not configured' }, 503);
@@ -82,13 +108,27 @@ export async function handleDashboard(request, env, localZips) {
   const path = new URL(request.url).pathname;
   try {
     if (path === '/api/dashboard/orders' && request.method === 'GET') {
-      const [sessions, state] = await Promise.all([paidSessions(env), allState(env)]);
+      const [sessions, state, manual] = await Promise.all([paidSessions(env), allState(env), manualOrders(env)]);
       const orders = await Promise.all(sessions.map((s) => normalize(env, s, localZips)));
-      return json({ orders, state });
+      return json({ orders, state, manual });
+    }
+    if (path === '/api/dashboard/manual' && request.method === 'POST') {
+      const { order } = await request.json();
+      if (!order || typeof order !== 'object' || !String(order.name || '').trim()) return json({ error: 'name required' }, 400);
+      const id = /^m_[a-z0-9]{6,20}$/.test(order.id || '') ? order.id : 'm_' + crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+      const clean = { id, ...cleanManual(order) };
+      await env.DASHBOARD.put(`m:${id}`, JSON.stringify(clean));
+      return json({ order: clean });
+    }
+    if (path === '/api/dashboard/manual-delete' && request.method === 'POST') {
+      const { id } = await request.json();
+      if (!/^m_[a-z0-9]{6,20}$/.test(id || '')) return json({ error: 'bad request' }, 400);
+      await Promise.all([env.DASHBOARD.delete(`m:${id}`), env.DASHBOARD.delete(`s:${id}`)]);
+      return json({ ok: true });
     }
     if (path === '/api/dashboard/state' && request.method === 'POST') {
       const { id, patch } = await request.json();
-      if (!/^cs_(live|test)_\w+$/.test(id || '') || !patch || typeof patch !== 'object') return json({ error: 'bad request' }, 400);
+      if (!/^(cs_(live|test)_\w+|m_[a-z0-9]{6,20})$/.test(id || '') || !patch || typeof patch !== 'object') return json({ error: 'bad request' }, 400);
       const key = `s:${id}`;
       const { metadata } = await env.DASHBOARD.getWithMetadata(key);
       const next = { ...(metadata || {}) };

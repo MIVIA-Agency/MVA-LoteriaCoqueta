@@ -12,13 +12,18 @@
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
   header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); padding:12px 16px; }
-  .bar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .bar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
   h1 { margin:0; font-size:20px; color:var(--plum); }
+  .views { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .views button { flex:1; min-width:150px; border:2px solid var(--line); background:#fff; border-radius:12px; padding:10px 14px; cursor:pointer; font:inherit; font-weight:700; font-size:15px; color:var(--plum); }
+  .views button.on { background:var(--plum); border-color:var(--plum); color:#fff; }
+  .views small { display:block; font-weight:500; font-size:12px; opacity:.8; }
   .stats { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-bottom:8px; }
   .stats b { color:var(--ink); font-size:15px; }
   .tabs { display:flex; gap:6px; flex-wrap:wrap; }
   .tabs button, .small { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; cursor:pointer; font:inherit; font-size:13px; color:var(--ink); }
   .tabs button.on { background:var(--pink); border-color:var(--pink); color:#fff; }
+  .primary { background:var(--pink) !important; border-color:var(--pink) !important; color:#fff !important; font-weight:600; }
   .tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
   input, select, textarea { font:inherit; font-size:14px; border:1px solid var(--line); border-radius:8px; padding:6px 10px; background:#fff; color:var(--ink); }
   .tools input { flex:1; min-width:200px; }
@@ -28,20 +33,23 @@
   .top { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline; }
   .name { font-weight:700; font-size:16px; }
   .tag { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:2px; }
-  .t-ship { background:#e6f0ff; color:#2457b5; } .t-local { background:#e5f6ec; color:#1f7a45; } .t-trip { background:#fff1dc; color:#9a5a00; }
+  .t-ship { background:#e6f0ff; color:#2457b5; } .t-local { background:#e5f6ec; color:#1f7a45; } .t-trip { background:#fff1dc; color:#9a5a00; } .t-pickup { background:#eef0f2; color:#444; }
   .t-en { background:#f1e9ff; color:#6b3fb8; } .t-es { background:#ffe9f1; color:#b5285a; } .t-new { background:var(--pink); color:#fff; }
+  .t-origin { background:#222; color:#fff; } .t-cod { background:#fff1dc; color:#9a5a00; } .t-paid { background:#e5f6ec; color:#1f7a45; }
   .meta { color:var(--muted); font-size:13px; }
   ul.items { margin:8px 0; padding-left:18px; }
   .cnote { background:#f3f7ff; border-left:3px solid #2457b5; padding:6px 10px; font-size:13px; margin:8px 0; border-radius:4px; }
   .hold { background:#ffe3e3; color:#a11; font-weight:700; padding:8px 10px; border-radius:6px; margin:8px 0; font-size:14px; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0; font-size:13px; color:var(--muted); }
-  textarea { width:100%; min-height:38px; resize:vertical; font-size:13px; background:#fffbea; }
+  textarea { width:100%; min-height:38px; resize:vertical; font-size:13px; }
+  .card textarea { background:#fffbea; }
   .checks { display:flex; gap:16px; flex-wrap:wrap; margin:10px 0 6px; }
   .checks label { display:flex; gap:6px; align-items:center; cursor:pointer; font-size:14px; }
   .checks input { width:18px; height:18px; accent-color:var(--pink); }
   .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:6px; }
   .actions button, .actions a { font:inherit; font-size:13px; border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; cursor:pointer; color:var(--ink); text-decoration:none; }
   .actions .wa { background:#25d366; border-color:#25d366; color:#fff; }
+  .actions .danger { color:#a11; }
   .actions input { width:240px; font-size:13px; }
   details { margin-top:8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
   pre { white-space:pre-wrap; background:var(--bg); border-radius:8px; padding:10px; font:13px/1.45 system-ui,sans-serif; margin:6px 0 0; }
@@ -52,8 +60,22 @@
   #login input { width:100%; margin:12px 0; font-size:16px; padding:10px; }
   #login button { width:100%; background:var(--pink); color:#fff; border:0; border-radius:999px; padding:10px; font:inherit; font-weight:600; cursor:pointer; }
   .err { color:#a11; font-size:13px; min-height:18px; }
-  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 16px; border-radius:8px; opacity:0; transition:.2s; pointer-events:none; z-index:9; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 16px; border-radius:8px; opacity:0; transition:.2s; pointer-events:none; z-index:99; }
   .toast.show { opacity:1; }
+  /* New / edit order form */
+  dialog { border:0; border-radius:16px; padding:0; width:min(820px, 96vw); max-height:92vh; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background:rgba(40,10,25,.45); }
+  .form { padding:18px 20px; overflow:auto; max-height:92vh; }
+  .form h2 { margin:0 0 12px; color:var(--plum); font-size:19px; }
+  .form h3 { margin:16px 0 6px; font-size:14px; color:var(--plum); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; }
+  .grid label, .full { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
+  .item-row { display:grid; grid-template-columns:2fr 1.2fr 1.4fr 1.6fr 64px 34px; gap:6px; margin-bottom:6px; align-items:center; }
+  .item-row > * { min-width:0; width:100%; }
+  .item-row button { border:0; background:none; color:#a11; font-size:18px; cursor:pointer; }
+  @media (max-width:640px) { .item-row { grid-template-columns:1fr 1fr; } }
+  .form-actions { display:flex; justify-content:space-between; gap:8px; margin-top:16px; position:sticky; bottom:-18px; background:#fff; padding:10px 0; }
+  .form-actions button { border:1px solid var(--line); border-radius:999px; padding:9px 18px; font:inherit; cursor:pointer; background:#fff; }
 </style>
 </head>
 <body>
@@ -70,28 +92,48 @@
     <div class="bar">
       <h1>🌸 Pedidos</h1>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="small primary" id="newBtn">+ Nuevo pedido</button>
         <button class="small" id="refresh">↻ Actualizar</button>
         <button class="small" id="importBtn">Importar progreso</button>
         <button class="small" id="logout">Salir</button>
       </div>
     </div>
+    <div class="views" id="views"></div>
     <div class="stats" id="stats"></div>
     <div class="tabs" id="tabs"></div>
-    <div class="tools">
+    <div class="tools" id="tools">
       <input id="q" type="search" placeholder="🔍 Buscar nombre, ciudad, correo o teléfono">
       <select id="sort"><option value="urg">⚡ Más urgentes primero</option><option value="old">🗓 Más antiguos primero</option><option value="new">🆕 Más recientes primero</option></select>
     </div>
   </header>
   <main id="main"><p class="meta">Cargando pedidos…</p></main>
 </div>
+
+<dialog id="dlg"><form class="form" id="mform" method="dialog"></form></dialog>
 <div class="toast" id="toast"></div>
 
 <script>
-/* ---------- Parsing what the checkout wrote in Stripe ---------- */
+/* ---------- Catalog (same names and prices as the website) ---------- */
+const PRODUCTS = [ // id, Spanish, English, price, has coin organizer
+  ['fichero', 'Fichero', 'Fichero', 39.99, true],
+  ['kit-completo', 'Kit completo', 'Complete kit', 69.99, true],
+  ['caja-cartas', 'Caja para cartas chica', 'Small card box', 9.99, false],
+  ['porta-bebida', 'Porta bebida', 'Can holder', 14.99, false],
+  ['contenedor-snacks', 'Contenedor para snacks', 'Snack container', 5.99, false],
+  ['porta-desinfectante', 'Porta desinfectante', 'Hand sanitizer holder', 4.99, false],
+  ['colgador-bolsa', 'Colgador de bolsa', 'Purse hook', 4.99, false],
+  ['abre-latas', 'Llavero abre latas', 'Keychain can opener', 4.99, false],
+];
+const prod = (id) => PRODUCTS.find((p) => p[0] === id) || [id, id, id, 0, false];
+const DESIGNS = [['Sakura','Sakura'], ['Mandala','Mandala'], ['Liso','Plain']];
 const COLORS = [ // [Spanish, English]
-  ['Celeste turquesa','Turquoise'], ['Verde agua','Teal'], ['Rosa bebé','Baby pink'], ['Morado','Purple'], ['Verde','Green'],
+  ['Rosa bebé','Baby pink'], ['Morado','Purple'], ['Verde','Green'], ['Celeste turquesa','Turquoise'], ['Verde agua','Teal'],
   ['Rojo','Red'], ['Amarillo','Yellow'], ['Azul','Blue'],
 ];
+const ORIGINS = ['TikTok', 'Facebook', 'Instagram', 'WhatsApp', 'En persona', 'Otro'];
+const METHODS = ['Efectivo', 'Cash App', 'Zelle', 'Venmo', 'Link de Stripe', 'Otro'];
+
+/* ---------- Parsing what the website checkout wrote in Stripe ---------- */
 const KINDS = [ // [match, Spanish, English]
   [/kit/i, 'Kit completo', 'Complete kit'], [/fichero/i, 'Fichero', 'Fichero'], [/caja|card box/i, 'Caja para cartas', 'Card box'],
   [/porta bebida|can holder/i, 'Porta bebida', 'Can holder'], [/snack/i, 'Contenedor para snacks', 'Snack container'],
@@ -118,7 +160,7 @@ function parseLine(line) {
     else if (/\b7Q\b/.test(coinTxt)) { org = 'q8'; from = '7Q'; }
     else if (/\b8Q\b|solo quarters|quarters only/i.test(coinTxt)) org = 'q8';
   }
-  const item = { kind: k ? k[1] : kindTxt.trim(), kindEn: k ? k[2] : kindTxt.trim(), d: design, c: col ? col[0] : '', cEn: col ? col[1] : '', size, org, from, raw: line };
+  const item = { kind: k ? k[1] : kindTxt.trim(), kindEn: k ? k[2] : kindTxt.trim(), d: design, c: col ? col[0] : '', cEn: col ? col[1] : '', size, org, from };
   return { qty, item, notes };
 }
 
@@ -127,30 +169,39 @@ const ORG = {
   es:{ mix:'Mixto (4 quarters, 3 dimes y 2 nickels)', old:'Mixto (3 quarters, 3 dimes y 2 nickels)', q8:'Solo quarters (8)', peso:'Pesos mexicanos (2 de $1, $2, $5 y $10)', pers:'por elegir (ver abajo)' },
   en:{ mix:'Mixed (4 quarters, 3 dimes, 2 nickels)', old:'Mixed (3 quarters, 3 dimes, 2 nickels)', q8:'Quarters only (8)', peso:'Mexican pesos (2 each of $1, $2, $5, $10)', pers:'to choose (see below)' },
 };
+const ORG_SHORT = { mix:'Mixto 4/3/2', old:'Mixto viejo 3/3/2', q8:'8 quarters', peso:'Pesos 2/2/2/2' };
 const itemLine = (i, L) => {
-  const kind = L === 'en' ? i.kindEn : i.kind, color = L === 'en' ? (i.cEn || i.c) : i.c;
-  const parts = [kind, i.size, i.d, color].filter(Boolean);
+  const kind = L === 'en' ? i.kindEn : i.kind, color = L === 'en' ? (i.cEn || i.c) : i.c, design = L === 'en' && i.d === 'Liso' ? 'Plain' : i.d;
+  const parts = [kind, i.size, design, color].filter(Boolean);
   return `• ${parts.join(' · ')}${i.org ? (L === 'en' ? ' · Coins: ' : ' · Monedas: ') + ORG[L][i.org] : ''}`;
 };
-const addrText = (o) => [o.shipName && o.shipName !== o.name ? o.shipName : '', o.addr.line1, o.addr.line2, `${o.addr.city}, ${o.addr.state} ${o.addr.zip}`].filter(Boolean).join(', ');
+const addrText = (o) => [o.shipName && o.shipName !== o.name ? o.shipName : '', o.addr.line1, o.addr.line2, [o.addr.city, [o.addr.state, o.addr.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(', ');
+const money = (cents) => '$' + (cents / 100).toFixed(2);
 function confirmMsg(o) {
   const L = o.lang, es = L === 'es', items = o.items;
   const upgraded = items.some((i) => i.from && i.org !== 'pers' && i.org !== 'old'), pers = items.some((i) => i.org === 'pers');
   let m = es ? `¡Hola ${o.first}! 🌸 Te escribo de parte de Lotería Coqueta para confirmar tu pedido:\n\n`
              : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta, writing to confirm your order:\n\n`;
   m += items.map((i) => itemLine(i, L)).join('\n') + '\n\n';
+  if (o.source === 'social' && o.total) m += o.pay === 'paid'
+    ? (es ? `✅ Pago recibido: ${money(o.total)}. ¡Gracias!\n\n` : `✅ Payment received: ${money(o.total)}. Thank you!\n\n`)
+    : (es ? `💵 Total: ${money(o.total)}, se paga al momento de la entrega.\n\n` : `💵 Total: ${money(o.total)}, paid when you receive it.\n\n`);
   if (upgraded) m += es
     ? `✨ ¡Buenas noticias! Mejoramos nuestro organizador de monedas: ahora cada moneda tiene su lugar a la medida y cabe más. Tu pedido ya viene con la versión nueva (arriba ya aparece actualizado).\n\n`
     : `✨ Good news! We improved our coin organizer: every coin now has its own made-to-fit spot, and it holds more. Your order comes with the new version (updated above).\n\n`;
   if (pers) m += es
     ? `Una actualización: mejoramos el organizador para que cada moneda tenga su lugar a la medida, así que ya no tenemos la opción personalizada. 🙏 Puedes elegir:\n1️⃣ Mixto: 4 quarters, 3 dimes y 2 nickels\n2️⃣ Solo quarters: 8\n¿Cuál prefieres?\n\n`
     : `One update: we improved the organizer so every coin has its own made-to-fit spot, so we no longer offer the custom option. 🙏 You can choose:\n1️⃣ Mixed: 4 quarters, 3 dimes, 2 nickels\n2️⃣ Quarters only: 8\nWhich one would you like?\n\n`;
+  const city = o.addr.city || (es ? 'el Valle' : 'the Valley');
   if (o.del === 'local') m += es
-    ? `🚗 Como estás en ${o.addr.city}, te lo entregamos en persona sin costo. Te avisamos en cuanto esté listo para ponernos de acuerdo en el día y la hora. 🎄\n\n`
-    : `🚗 Since you're in ${o.addr.city}, we'll deliver it to you in person at no cost. We'll message you as soon as it's ready to set up a day and time. 🎄\n\n`;
+    ? `🚗 Como estás en ${city}, te lo entregamos en persona sin costo. Te avisamos en cuanto esté listo para ponernos de acuerdo en el día y la hora. 🎄\n\n`
+    : `🚗 Since you're in ${city}, we'll deliver it to you in person at no cost. We'll message you as soon as it's ready to set up a day and time. 🎄\n\n`;
   else if (o.del === 'trip') m += es
-    ? `🚗 Vamos a estar en tu área y te lo entregamos en persona en ${addrText(o)}. Te avisamos el día y te mandamos una foto al dejarlo. 🎄\n\n`
-    : `🚗 We'll be in your area and will deliver it in person to ${addrText(o)}. We'll let you know the day and send you a photo when we drop it off. 🎄\n\n`;
+    ? `🚗 Vamos a estar en tu área y te lo entregamos en persona${addrText(o) ? ' en ' + addrText(o) : ''}. Te avisamos el día y te mandamos una foto al dejarlo. 🎄\n\n`
+    : `🚗 We'll be in your area and will deliver it in person${addrText(o) ? ' to ' + addrText(o) : ''}. We'll let you know the day and send you a photo when we drop it off. 🎄\n\n`;
+  else if (o.del === 'pickup') m += es
+    ? `📍 Te avisamos en cuanto esté listo para que pases a recogerlo. 🎄\n\n`
+    : `📍 We'll message you as soon as it's ready so you can pick it up. 🎄\n\n`;
   else m += es
     ? `📦 Una vez que esté listo, lo enviaremos por USPS a:\n${addrText(o)}\nTe mandamos el número de rastreo en cuanto salga. 🎄\n\n`
     : `📦 Once it's ready, we'll ship it with USPS to:\n${addrText(o)}\nWe'll send you the tracking number as soon as it ships. 🎄\n\n`;
@@ -159,9 +210,13 @@ function confirmMsg(o) {
 }
 function nextMsg(o) {
   const es = o.lang === 'es';
+  const cod = o.source === 'social' && o.pay !== 'paid' && o.total ? (es ? ` El total es ${money(o.total)}, se paga al entregar.` : ` The total is ${money(o.total)}, paid at delivery.`) : '';
+  if (o.del === 'pickup') return es
+    ? `¡Hola ${o.first}! 🌸 Te escribo de parte de Lotería Coqueta: tu pedido ya está listo para recoger. 🎁 ¿Qué día y hora te queda bien?${cod}`
+    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is ready for pickup. 🎁 What day and time works for you?${cod}`;
   if (o.del !== 'ship') return es
-    ? `¡Hola ${o.first}! 🌸 Tu pedido de Lotería Coqueta ya está listo. 🎁 ¿Qué día y hora te queda bien para entregártelo en ${addrText(o)}?`
-    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is ready. 🎁 What day and time works best for us to deliver it to ${addrText(o)}?`;
+    ? `¡Hola ${o.first}! 🌸 Te escribo de parte de Lotería Coqueta: tu pedido ya está listo. 🎁 ¿Qué día y hora te queda bien para entregártelo${addrText(o) ? ' en ' + addrText(o) : ''}?${cod}`
+    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is ready. 🎁 What day and time works best for us to deliver it${addrText(o) ? ' to ' + addrText(o) : ''}?${cod}`;
   const t = o.s.track || '________', url = `https://tools.usps.com/go/TrackConfirmAction?tLabels=${t}`;
   return es
     ? `¡Hola ${o.first}! 🌸 Tu pedido de Lotería Coqueta ya va en camino por USPS. 📦\n\nNúmero de rastreo: ${t}\nRastréalo aquí: ${url}\n\nPuede decir "Label created" hasta que USPS lo escanee. ¡Gracias por tu compra! 🎄💕`
@@ -169,13 +224,17 @@ function nextMsg(o) {
 }
 
 /* ---------- Data ---------- */
-let RAW = [], STATE = {}, ORDERS = [];
-let tab = 'todo', sortMode = 'urg', query = '';
+let RAW = [], MANUAL = [], STATE = {}, ORDERS = [];
+let view = 'web', tab = 'todo', sortMode = 'urg', query = '';
 const KEY = 'lc_dash_key';
 const titleCase = (s) => s.toLowerCase().replace(/(^|\s|-)\p{L}/gu, (c) => c.toUpperCase());
 
+function finish(o, s) {
+  const name = titleCase((o.name || '').trim());
+  return { ...o, s, name, first: name.split(/\s+/)[0] || name, date: new Date(o.created * 1000), isNew: !STATE[o.id], hold: o.items.some((i) => i.org === 'pers') };
+}
 function build() {
-  ORDERS = RAW.map((r) => {
+  const web = RAW.map((r) => {
     const s = STATE[r.id] || {};
     const items = [], custNotes = [];
     for (const line of r.lines) {
@@ -186,22 +245,29 @@ function build() {
       if (s.old && it.org === 'mix' && it.from === '3/3/2') it = { ...it, org: 'old', from: null };
       for (let n = 0; n < qty; n++) items.push(it);
     }
-    const name = titleCase(r.name.trim());
-    return {
-      ...r, s, items, name, first: name.split(/\s+/)[0] || name,
-      del: s.del || (r.local ? 'local' : 'ship'),
-      date: new Date(r.created * 1000),
-      custNotes: custNotes.join(' · '),
-      asap: !!s.asap || /pronto posible|lo antes posible|asap|urgente/i.test(custNotes.join(' ')),
-      isNew: !STATE[r.id],
-      hold: items.some((i) => i.org === 'pers'),
-    };
+    const notes = custNotes.join(' · ');
+    return finish({ ...r, source: 'web', items, del: s.del || (r.local ? 'local' : 'ship'), custNotes: notes,
+      asap: !!s.asap || /pronto posible|lo antes posible|asap|urgente/i.test(notes) }, s);
   });
+  const social = MANUAL.map((m) => {
+    const s = STATE[m.id] || {};
+    const items = [];
+    for (const i of m.items) {
+      const p = prod(i.p), col = COLORS.find((c) => c[0] === i.c);
+      const it = { kind: p[1], kindEn: p[2], d: i.d, c: i.c, cEn: col ? col[1] : i.c, size: '', org: p[4] ? (i.org || 'mix') : null, from: null };
+      for (let n = 0; n < i.qty; n++) items.push(it);
+    }
+    return finish({ ...m, source: 'social', shipName: '', items, del: s.del || m.del || 'local', custNotes: m.notes,
+      asap: !!s.asap || /pronto posible|lo antes posible|asap|urgente/i.test(m.notes || '') }, s);
+  });
+  ORDERS = [...web, ...social];
 }
-const OUT_OF_TX = (o) => o.addr.state && o.addr.state !== 'TX';
-const urgency = (o) => o.s.out ? 9 : o.asap ? 0 : o.del === 'trip' ? 1 : o.del === 'ship' && OUT_OF_TX(o) ? 2 : o.del === 'ship' ? 3 : 4;
-const URG = ['⚡ Lo antes posible', '🚗 Entrega en persona (viaje)', '✈️ Envío fuera de Texas', '📦 Envío en Texas', '🏠 Valle (entrega en persona)'];
-const DEL = { ship:['t-ship','📦 USPS'], local:['t-local','🚗 Local'], trip:['t-trip','🚗 En persona (viaje)'] };
+const OUT_OF_TX = (o) => o.addr.state && o.addr.state.toUpperCase() !== 'TX';
+const isDone = (o) => o.s.out && (o.source !== 'social' || o.pay === 'paid' || o.s.paid);
+const urgency = (o) => isDone(o) ? 9 : o.asap ? 0 : o.del === 'trip' ? 1 : o.del === 'ship' && OUT_OF_TX(o) ? 2 : o.del === 'ship' ? 3 : 4;
+const URG = ['⚡ Lo antes posible', '🚗 Entrega en persona (viaje)', '✈️ Envío fuera de Texas', '📦 Envío en Texas', '🏠 Valle / recoge'];
+const DEL = { ship:['t-ship','📦 USPS'], local:['t-local','🚗 Local'], trip:['t-trip','🚗 En persona (viaje)'], pickup:['t-pickup','📍 Recoge'] };
+const owes = (o) => o.source === 'social' && o.pay !== 'paid' && !o.s.paid;
 
 /* ---------- API ---------- */
 async function api(path, opts = {}) {
@@ -214,7 +280,7 @@ async function api(path, opts = {}) {
 async function load() {
   try {
     const d = await api('/api/dashboard/orders');
-    RAW = d.orders; STATE = d.state; build(); render();
+    RAW = d.orders; STATE = d.state; MANUAL = d.manual || []; build(); render();
   } catch (e) { if (e.message !== '401') document.getElementById('main').innerHTML = `<p class="err">No se pudieron cargar los pedidos: ${esc(e.message)}</p>`; }
 }
 async function save(o, patch) {
@@ -227,39 +293,50 @@ async function save(o, patch) {
 /* ---------- UI ---------- */
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const wa = (o, text) => `https://wa.me/1${o.phone}?text=${encodeURIComponent(text)}`;
-// Opens a Gmail draft (in whichever Gmail account is signed in) for customers without WhatsApp.
 const SUBJ = { es: ['Tu pedido de Lotería Coqueta 🌸', 'Tu pedido de Lotería Coqueta va en camino 📦', 'Tu pedido de Lotería Coqueta está listo 🎁'],
                en: ['Your Lotería Coqueta order 🌸', 'Your Lotería Coqueta order is on its way 📦', 'Your Lotería Coqueta order is ready 🎁'] };
 const mail = (o, text, which) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(o.email)}&su=${encodeURIComponent(SUBJ[o.lang][which])}&body=${encodeURIComponent(text + '\n\nLotería Coqueta\nloteriacoqueta.com')}`;
 const fmtDate = (d) => d.toLocaleString('es-MX', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
-const fmtPhone = (p) => p.length === 10 ? `(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}` : p;
+const fmtPhone = (p) => p && p.length === 10 ? `(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}` : (p || '');
 
-const TABS = [
-  ['todo', 'Todos', () => true],
-  ['msg', 'Falta mensaje', (o) => !o.s.msg],
-  ['make', 'Por hacer', (o) => !o.s.made],
-  ['out', 'Por enviar / entregar', (o) => o.s.made && !o.s.out],
-  ['done', 'Terminados', (o) => o.s.out],
-  ['prod', '🛠 Lista de producción', null],
-];
+const TABS = {
+  web: [
+    ['todo', 'Todos', () => true],
+    ['msg', 'Falta mensaje', (o) => !o.s.msg],
+    ['make', 'Por hacer', (o) => !o.s.made],
+    ['out', 'Por enviar / entregar', (o) => o.s.made && !o.s.out],
+    ['done', 'Terminados', (o) => o.s.out],
+  ],
+  social: [
+    ['todo', 'Todos', () => true],
+    ['msg', 'Falta mensaje', (o) => !o.s.msg],
+    ['make', 'Por hacer', (o) => !o.s.made],
+    ['out', 'Por entregar', (o) => o.s.made && !o.s.out],
+    ['cod', '💵 Por cobrar', (o) => owes(o)],
+    ['done', 'Terminados', (o) => isDone(o)],
+  ],
+};
 
 function card(o) {
-  const s = o.s, [dc, dl] = DEL[o.del], cm = confirmMsg(o), nm = nextMsg(o);
-  const hasPers = o.lines.some((l) => /personalizado|custom/i.test(l));
-  return `<div class="card ${s.out ? 'done' : ''}" data-card="${o.id}">
+  const s = o.s, [dc, dl] = DEL[o.del] || DEL.local, cm = confirmMsg(o), nm = nextMsg(o), social = o.source === 'social';
+  const hasPers = !social && o.lines.some((l) => /personalizado|custom/i.test(l));
+  const hasOld = !social && o.lines.some((l) => /3Q\/3D\/2N|3\/3\/2/.test(l));
+  const nextLabel = o.del === 'ship' ? 'rastreo' : 'listo';
+  return `<div class="card ${isDone(o) ? 'done' : ''}" data-card="${o.id}">
     <div class="top">
-      <div><span class="name">${esc(o.name)}</span>${o.isNew ? '<span class="tag t-new">NUEVO</span>' : ''}<span class="tag ${dc}">${dl}</span><span class="tag t-${o.lang}">${o.lang.toUpperCase()}</span></div>
+      <div><span class="name">${esc(o.name)}</span>${o.isNew ? '<span class="tag t-new">NUEVO</span>' : ''}${social && o.origin ? `<span class="tag t-origin">${esc(o.origin)}</span>` : ''}<span class="tag ${dc}">${dl}</span><span class="tag t-${o.lang}">${o.lang.toUpperCase()}</span>
+        ${social ? (o.pay === 'paid' ? `<span class="tag t-paid">✅ Pagado${o.method ? ' · ' + esc(o.method) : ''}</span>` : s.paid ? `<span class="tag t-paid">✅ Cobrado</span>` : `<span class="tag t-cod">💵 Paga al entregar ${money(o.total)}</span>`) : ''}</div>
       <div class="meta">${esc(addrText(o))}</div>
     </div>
-    <div class="meta">🗓 ${fmtDate(o.date)} · ${URG[urgency(o)] || '✔ Terminado'} · $${(o.total / 100).toFixed(2)}${o.paymentLink ? ' · Payment Link' : ''}</div>
-    <div class="meta">📱 ${fmtPhone(o.phone)} · ✉️ ${esc(o.email)}</div>
+    <div class="meta">🗓 ${fmtDate(o.date)} · ${URG[urgency(o)] || '✔ Terminado'} · ${money(o.total)}${o.paymentLink ? ' · Payment Link' : ''}</div>
+    <div class="meta">${o.phone ? '📱 ' + fmtPhone(o.phone) : ''}${o.phone && o.email ? ' · ' : ''}${o.email ? '✉️ ' + esc(o.email) : ''}</div>
     ${o.hold ? `<div class="hold">⛔ ESPERANDO QUE ELIJA: no hacerlo ni crear etiqueta todavía.</div>` : ''}
     <ul class="items">${o.items.map((i) => `<li>${esc(itemLine(i, 'es').slice(2))}${i.from ? ` <span class="meta">(pagó: ${esc(i.from)})</span>` : ''}</li>`).join('')}</ul>
     ${o.custNotes ? `<div class="cnote">💬 Nota del cliente: ${esc(o.custNotes)}</div>` : ''}
     <div class="row">
-      <label>Entrega: <select data-k="del"><option value="ship" ${o.del === 'ship' ? 'selected' : ''}>📦 USPS</option><option value="local" ${o.del === 'local' ? 'selected' : ''}>🚗 Local (Valle)</option><option value="trip" ${o.del === 'trip' ? 'selected' : ''}>🚗 En persona (viaje)</option></select></label>
+      <label>Entrega: <select data-k="del">${Object.entries(DEL).filter(([k]) => social || k !== 'pickup').map(([k, [, l]]) => `<option value="${k}" ${o.del === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       ${hasPers ? `<label>Eligió: <select data-k="choice"><option value="">— todavía no —</option><option value="mix" ${s.choice === 'mix' ? 'selected' : ''}>Mixto 4/3/2</option><option value="q8" ${s.choice === 'q8' ? 'selected' : ''}>8 quarters</option></select></label>` : ''}
-      ${o.lines.some((l) => /3Q\/3D\/2N|3\/3\/2/.test(l)) ? `<label><input type="checkbox" data-k="old" ${s.old ? 'checked' : ''}> Lleva organizador viejo 3/3/2</label>` : ''}
+      ${hasOld ? `<label><input type="checkbox" data-k="old" ${s.old ? 'checked' : ''}> Lleva organizador viejo 3/3/2</label>` : ''}
       <label><input type="checkbox" data-k="asap" ${s.asap ? 'checked' : ''}> ⚡ Urgente</label>
     </div>
     <textarea data-k="note" placeholder="Notas internas (solo las ve la familia)">${esc(s.note || '')}</textarea>
@@ -267,17 +344,19 @@ function card(o) {
       <label><input type="checkbox" data-k="msg" ${s.msg ? 'checked' : ''}> Mensaje enviado</label>
       <label><input type="checkbox" data-k="made" ${s.made ? 'checked' : ''} ${o.hold ? 'disabled' : ''}> Hecho</label>
       <label><input type="checkbox" data-k="out" ${s.out ? 'checked' : ''} ${o.hold ? 'disabled' : ''}> ${o.del === 'ship' ? 'Enviado' : 'Entregado'}</label>
+      ${social && o.pay !== 'paid' ? `<label><input type="checkbox" data-k="paid" ${s.paid ? 'checked' : ''}> 💵 Cobrado</label>` : ''}
     </div>
     <div class="actions">
       ${o.phone ? `<a class="wa" data-wa="confirm" href="${wa(o, cm)}" target="_blank">WhatsApp: confirmación</a>` : ''}
       ${o.email ? `<a data-wa="confirm" href="${mail(o, cm, 0)}" target="_blank">✉️ Correo: confirmación</a>` : ''}
       <button data-copy="c">Copiar confirmación</button>
-      ${o.hold ? '' : `${o.phone ? `<a class="wa" href="${wa(o, nm)}" target="_blank">WhatsApp: ${o.del === 'ship' ? 'rastreo' : 'ya está listo'}</a>` : ''}
-      ${o.email ? `<a href="${mail(o, nm, o.del === 'ship' ? 1 : 2)}" target="_blank">✉️ Correo: ${o.del === 'ship' ? 'rastreo' : 'listo'}</a>` : ''}
-      <button data-copy="n">Copiar ${o.del === 'ship' ? 'rastreo' : 'listo'}</button>
+      ${o.hold ? '' : `${o.phone ? `<a class="wa" href="${wa(o, nm)}" target="_blank">WhatsApp: ${nextLabel}</a>` : ''}
+      ${o.email ? `<a href="${mail(o, nm, o.del === 'ship' ? 1 : 2)}" target="_blank">✉️ Correo: ${nextLabel}</a>` : ''}
+      <button data-copy="n">Copiar ${nextLabel}</button>
       ${o.del === 'ship' ? `<input placeholder="Número de rastreo" data-k="track" value="${esc(s.track || '')}">` : ''}`}
+      ${social ? `<button data-edit>✏️ Editar</button><button class="danger" data-del>🗑 Borrar</button>` : ''}
     </div>
-    <details><summary>Ver mensajes y lo que dice Stripe</summary><pre>${esc(cm)}</pre><pre>${esc(nm)}</pre><pre>${esc(o.lines.join('\n'))}</pre></details>
+    <details><summary>Ver mensajes${social ? '' : ' y lo que dice Stripe'}</summary><pre>${esc(cm)}</pre><pre>${esc(nm)}</pre>${social ? '' : `<pre>${esc(o.lines.join('\n'))}</pre>`}</details>
   </div>`;
 }
 
@@ -285,51 +364,169 @@ function production() {
   const rows = {};
   ORDERS.filter((o) => !o.s.made).forEach((o) => o.items.forEach((i) => {
     const k = [i.kind, i.size, i.d, i.c, i.org === 'pers' ? '⛔ esperando que elija' : i.org ? ORG.es[i.org] : ''].join('|');
-    (rows[k] ||= { n: 0, who: [] }); rows[k].n++; rows[k].who.push(o.first);
+    (rows[k] ||= { n: 0, who: [] }); rows[k].n++; rows[k].who.push((o.source === 'social' ? '💬 ' : '🌐 ') + o.first);
   }));
   const list = Object.entries(rows).sort((a, b) => a[0].localeCompare(b[0]));
   const total = list.reduce((s, [, r]) => s + r.n, 0);
-  return `<p class="meta">Lo que falta por hacer (pedidos sin marcar "Hecho"): <b>${total} piezas</b>.</p>
+  return `<p class="meta">Todo lo que falta por hacer, de la página web 🌐 y de redes sociales 💬 (pedidos sin marcar "Hecho"): <b>${total} piezas</b>.</p>
   <table><tr><th>#</th><th>Pieza</th><th>Diseño</th><th>Color</th><th>Monedas</th><th>Para</th></tr>
   ${list.map(([k, r]) => { const [kind, size, d, c, org] = k.split('|'); return `<tr><td><b>${r.n}</b></td><td>${esc(kind)}${size ? ' ' + esc(size) : ''}</td><td>${esc(d)}</td><td>${esc(c)}</td><td>${esc(org || '—')}</td><td class="meta">${esc(r.who.join(', '))}</td></tr>`; }).join('')}
   </table>`;
 }
 
 function render() {
-  const n = (f) => ORDERS.filter(f).length;
-  const pieces = ORDERS.reduce((s, o) => s + o.items.length, 0);
+  const web = ORDERS.filter((o) => o.source === 'web'), social = ORDERS.filter((o) => o.source === 'social');
+  const todo = (list) => list.filter((o) => !o.s.made).length;
+  document.getElementById('views').innerHTML = [
+    ['web', `🌐 Página web`, `${web.length} pedidos · ${todo(web)} por hacer`],
+    ['social', `💬 Redes sociales`, `${social.length} pedidos · ${todo(social)} por hacer`],
+    ['prod', `🛠 Producción`, `${ORDERS.filter((o) => !o.s.made).reduce((s, o) => s + o.items.length, 0)} piezas por hacer`],
+  ].map(([id, label, sub]) => `<button data-view="${id}" class="${view === id ? 'on' : ''}">${label}<small>${sub}</small></button>`).join('');
+  const isProd = view === 'prod';
+  document.getElementById('tools').hidden = isProd;
+  document.getElementById('newBtn').hidden = view !== 'social';
+  if (isProd) {
+    document.getElementById('stats').innerHTML = ''; document.getElementById('tabs').innerHTML = '';
+    document.getElementById('main').innerHTML = production();
+    return;
+  }
+  const base = view === 'web' ? web : social, n = (f) => base.filter(f).length;
+  const pieces = base.reduce((s, o) => s + o.items.length, 0);
+  const owed = social.filter(owes).reduce((s, o) => s + o.total, 0);
   document.getElementById('stats').innerHTML =
-    `<span><b>${ORDERS.length}</b> pedidos · ${pieces} piezas</span><span><b>${n((o) => o.isNew)}</b> nuevos</span><span><b>${n((o) => !o.s.msg)}</b> falta mensaje</span><span><b>${n((o) => !o.s.made)}</b> por hacer</span><span><b>${n((o) => o.s.made && !o.s.out)}</b> por enviar/entregar</span><span><b>${n((o) => o.s.out)}</b> terminados</span>`;
-  document.getElementById('tabs').innerHTML = TABS.map(([id, label, f]) =>
-    `<button data-tab="${id}" class="${tab === id ? 'on' : ''}">${label}${f ? ` (${n(f)})` : ''}</button>`).join('');
-  const t = TABS.find((x) => x[0] === tab), q = query.toLowerCase();
-  const list = ORDERS.filter(t[2] || (() => true))
-    .filter((o) => !q || `${o.name} ${o.shipName} ${o.addr.city} ${o.email} ${o.phone}`.toLowerCase().includes(q))
+    `<span><b>${base.length}</b> pedidos · ${pieces} piezas</span><span><b>${n((o) => o.isNew)}</b> nuevos</span><span><b>${n((o) => !o.s.msg)}</b> falta mensaje</span><span><b>${n((o) => !o.s.made)}</b> por hacer</span><span><b>${n((o) => o.s.made && !o.s.out)}</b> por ${view === 'web' ? 'enviar/entregar' : 'entregar'}</span>`
+    + (view === 'social' ? `<span><b>${money(owed)}</b> por cobrar</span>` : '');
+  const tabs = TABS[view];
+  if (!tabs.some((t) => t[0] === tab)) tab = 'todo';
+  document.getElementById('tabs').innerHTML = tabs.map(([id, label, f]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}">${label} (${n(f)})</button>`).join('');
+  const t = tabs.find((x) => x[0] === tab), q = query.toLowerCase();
+  const list = base.filter(t[2])
+    .filter((o) => !q || `${o.name} ${o.shipName} ${o.addr.city} ${o.email} ${o.phone} ${o.origin || ''}`.toLowerCase().includes(q))
     .sort((a, b) => sortMode === 'old' ? a.created - b.created : sortMode === 'new' ? b.created - a.created : urgency(a) - urgency(b) || a.created - b.created);
-  document.getElementById('main').innerHTML = t[2] ? (list.map(card).join('') || '<p class="meta">Nada aquí. 🎉</p>') : production();
+  document.getElementById('main').innerHTML = list.map(card).join('')
+    || (view === 'social' && !social.length ? '<p class="meta">Todavía no hay pedidos de redes sociales. Toca <b>+ Nuevo pedido</b> para agregar el primero.</p>' : '<p class="meta">Nada aquí. 🎉</p>');
 }
 
-function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600); }
+/* ---------- New / edit order form (social media orders) ---------- */
+const opts = (list, sel) => list.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
+function itemRow(i = {}) {
+  const p = prod(i.p || 'fichero');
+  return `<div class="item-row">
+    <select data-f="p">${opts(PRODUCTS.map((x) => [x[0], `${x[1]} ($${x[3]})`]), p[0])}</select>
+    <select data-f="d">${opts(DESIGNS.map((d) => [d[0], d[0]]), i.d || 'Sakura')}</select>
+    <select data-f="c">${opts(COLORS.map((c) => [c[0], c[0]]), i.c || 'Rosa bebé')}</select>
+    <select data-f="org" ${p[4] ? '' : 'disabled'}>${opts(Object.entries(ORG_SHORT), i.org || 'mix')}</select>
+    <input data-f="qty" type="number" min="1" max="50" value="${i.qty || 1}" title="Cantidad">
+    <button type="button" data-rm title="Quitar">✕</button>
+  </div>`;
+}
+function openForm(m) {
+  const f = document.getElementById('mform'), e = m || { lang: 'es', del: 'local', pay: 'cod', origin: 'TikTok', addr: { state: 'TX' }, items: [{}] };
+  const d = new Date(((e.created || Date.now() / 1000) * 1000) - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  f.innerHTML = `<h2>${m ? '✏️ Editar pedido' : '+ Nuevo pedido de redes sociales'}</h2>
+    <h3>Cliente</h3>
+    <div class="grid">
+      <label>Nombre *<input name="name" required value="${esc(e.name)}"></label>
+      <label>Teléfono (WhatsApp)<input name="phone" inputmode="tel" value="${esc(e.phone)}" placeholder="956 123 4567"></label>
+      <label>Correo<input name="email" type="email" value="${esc(e.email)}"></label>
+      <label>De dónde vino<select name="origin">${opts(ORIGINS.map((o) => [o, o]), e.origin)}</select></label>
+      <label>Idioma<select name="lang">${opts([['es', 'Español'], ['en', 'English']], e.lang)}</select></label>
+      <label>Fecha del pedido<input name="created" type="datetime-local" value="${d}"></label>
+    </div>
+    <h3>Entrega</h3>
+    <div class="grid">
+      <label>Cómo<select name="del">${opts(Object.entries(DEL).map(([k, [, l]]) => [k, l]), e.del)}</select></label>
+      <label>Dirección<input name="line1" value="${esc(e.addr?.line1)}"></label>
+      <label>Apt / Suite<input name="line2" value="${esc(e.addr?.line2)}"></label>
+      <label>Ciudad<input name="city" value="${esc(e.addr?.city)}"></label>
+      <label>Estado<input name="state" value="${esc(e.addr?.state || 'TX')}" maxlength="2"></label>
+      <label>ZIP<input name="zip" value="${esc(e.addr?.zip)}" inputmode="numeric"></label>
+    </div>
+    <h3>Productos</h3>
+    <div class="meta" style="display:grid;grid-template-columns:2fr 1.2fr 1.4fr 1.6fr 64px 34px;gap:6px"><span>Producto</span><span>Diseño</span><span>Color</span><span>Monedas</span><span>Cant.</span><span></span></div>
+    <div id="items">${(e.items.length ? e.items : [{}]).map(itemRow).join('')}</div>
+    <button type="button" class="small" id="addItem">+ Agregar producto</button>
+    <h3>Pago</h3>
+    <div class="grid">
+      <label>Total ($)<input name="total" type="number" step="0.01" min="0" value="${e.total != null && m ? (e.total / 100).toFixed(2) : ''}"></label>
+      <label>Estado<select name="pay">${opts([['cod', '💵 Paga al entregar'], ['paid', '✅ Ya pagó']], e.pay)}</select></label>
+      <label>Cómo paga / pagó<select name="method">${opts([['', '—'], ...METHODS.map((x) => [x, x])], e.method || '')}</select></label>
+    </div>
+    <h3>Nota del cliente</h3>
+    <textarea name="notes" class="full" placeholder="Lo que pidió el cliente: regalo, fecha, detalles…">${esc(e.notes)}</textarea>
+    <div class="form-actions">
+      <button type="button" id="cancelForm">Cancelar</button>
+      <button type="submit" class="primary">${m ? 'Guardar cambios' : 'Agregar pedido'}</button>
+    </div>`;
+  f.dataset.id = m ? m.id : '';
+  const total = f.querySelector('[name=total]');
+  const autoTotal = () => {
+    const sum = [...f.querySelectorAll('.item-row')].reduce((s, r) => s + prod(r.querySelector('[data-f=p]').value)[3] * (parseInt(r.querySelector('[data-f=qty]').value, 10) || 1), 0);
+    if (!total.dataset.touched) total.value = sum.toFixed(2);
+  };
+  total.addEventListener('input', () => (total.dataset.touched = '1'));
+  if (m) total.dataset.touched = '1'; else autoTotal();
+  f.querySelector('#addItem').onclick = () => { f.querySelector('#items').insertAdjacentHTML('beforeend', itemRow()); autoTotal(); };
+  f.querySelector('#items').addEventListener('click', (ev) => { if (ev.target.closest('[data-rm]') && f.querySelectorAll('.item-row').length > 1) { ev.target.closest('.item-row').remove(); autoTotal(); } });
+  f.querySelector('#items').addEventListener('change', (ev) => {
+    const row = ev.target.closest('.item-row');
+    if (ev.target.dataset.f === 'p') row.querySelector('[data-f=org]').disabled = !prod(ev.target.value)[4];
+    autoTotal();
+  });
+  f.querySelector('#cancelForm').onclick = () => document.getElementById('dlg').close();
+  document.getElementById('dlg').showModal();
+}
+document.getElementById('mform').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const f = ev.target, v = (n) => f.querySelector(`[name=${n}]`).value.trim();
+  const order = {
+    id: f.dataset.id || undefined, name: v('name'), phone: v('phone'), email: v('email'), origin: v('origin'), lang: v('lang'), del: v('del'),
+    addr: { line1: v('line1'), line2: v('line2'), city: v('city'), state: v('state').toUpperCase(), zip: v('zip') },
+    items: [...f.querySelectorAll('.item-row')].map((r) => ({ p: r.querySelector('[data-f=p]').value, d: r.querySelector('[data-f=d]').value, c: r.querySelector('[data-f=c]').value,
+      org: r.querySelector('[data-f=org]').disabled ? '' : r.querySelector('[data-f=org]').value, qty: r.querySelector('[data-f=qty]').value })),
+    total: v('total') || 0, pay: v('pay'), method: v('method'), notes: v('notes'),
+    created: v('created') ? Math.floor(new Date(v('created')).getTime() / 1000) : undefined,
+  };
+  if (!order.name) return toast('Falta el nombre');
+  try {
+    await api('/api/dashboard/manual', { method: 'POST', body: JSON.stringify({ order }) });
+    document.getElementById('dlg').close(); toast(f.dataset.id ? 'Cambios guardados ✔' : 'Pedido agregado ✔'); load();
+  } catch (e) { if (e.message !== '401') toast('No se guardó: ' + e.message); }
+});
+
+/* ---------- Events ---------- */
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
 const orderOf = (el) => ORDERS.find((o) => o.id === el.closest('[data-card]')?.dataset.card);
 
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
+  const v = e.target.closest('[data-view]');
+  if (v) { view = v.dataset.view; tab = 'todo'; render(); return; }
   const b = e.target.closest('[data-tab]');
   if (b) { tab = b.dataset.tab; render(); return; }
   const c = e.target.closest('[data-copy]');
   if (c) { const o = orderOf(c); navigator.clipboard.writeText(c.dataset.copy === 'c' ? confirmMsg(o) : nextMsg(o)).then(() => toast('Copiado ✔')); }
   const w = e.target.closest('[data-wa="confirm"]');
   if (w) { const o = orderOf(w); if (!o.s.msg) setTimeout(() => save(o, { msg: true }), 300); }
+  if (e.target.closest('[data-edit]')) openForm(MANUAL.find((m) => m.id === orderOf(e.target).id));
+  if (e.target.closest('[data-del]')) {
+    const o = orderOf(e.target);
+    if (!confirm(`¿Borrar el pedido de ${o.name}? Esto no se puede deshacer.`)) return;
+    try { await api('/api/dashboard/manual-delete', { method: 'POST', body: JSON.stringify({ id: o.id }) }); toast('Pedido borrado'); load(); }
+    catch (err) { if (err.message !== '401') toast('No se borró: ' + err.message); }
+  }
 });
 document.addEventListener('change', (e) => {
   const i = e.target, k = i.dataset.k; if (!k) return;
   const o = orderOf(i); if (!o) return;
   save(o, { [k]: i.type === 'checkbox' ? i.checked : i.value.trim() });
 });
+document.getElementById('newBtn').onclick = () => openForm(null);
 document.getElementById('q').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
 document.getElementById('sort').addEventListener('change', (e) => { sortMode = e.target.value; render(); });
 document.getElementById('refresh').onclick = () => { load().then(() => toast('Actualizado ✔')); };
 document.getElementById('logout').onclick = () => { localStorage.removeItem(KEY); showLogin(''); };
-window.addEventListener('focus', () => { if (!document.getElementById('app').hidden && !document.activeElement?.dataset?.k) load(); });
+const busy = () => document.getElementById('dlg').open || document.activeElement?.dataset?.k;
+window.addEventListener('focus', () => { if (!document.getElementById('app').hidden && !busy()) load(); });
 
 // One-time import of progress from the old local tracker (pedidos.html → "Exportar progreso").
 document.getElementById('importBtn').onclick = async () => {
@@ -338,7 +535,7 @@ document.getElementById('importBtn').onclick = async () => {
   let data; try { data = JSON.parse(txt); } catch { return toast('Eso no se pudo leer.'); }
   let done = 0;
   for (const [email, st] of Object.entries(data)) {
-    for (const o of ORDERS.filter((x) => x.email.toLowerCase() === email.toLowerCase())) {
+    for (const o of ORDERS.filter((x) => x.source === 'web' && x.email.toLowerCase() === email.toLowerCase())) {
       await api('/api/dashboard/state', { method: 'POST', body: JSON.stringify({ id: o.id, patch: st }) }); done++;
     }
   }
@@ -359,7 +556,7 @@ document.getElementById('login').addEventListener('submit', (e) => {
   load();
 });
 if (localStorage.getItem(KEY)) { document.getElementById('app').hidden = false; load(); } else showLogin('');
-setInterval(() => { if (!document.getElementById('app').hidden && !document.activeElement?.dataset?.k) load(); }, 120000);
+setInterval(() => { if (!document.getElementById('app').hidden && !busy() && !document.hidden) load(); }, 120000);
 </script>
 </body>
 </html>
