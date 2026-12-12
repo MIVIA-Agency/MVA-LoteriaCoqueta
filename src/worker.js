@@ -1,3 +1,5 @@
+import { handleDashboard } from './dashboard.js';
+
 /**
  * Lotería Coqueta: Cloudflare Worker.
  * Serves the static site from ./public and runs two endpoints:
@@ -327,6 +329,7 @@ const ROUTES = { '/api/checkout': handleCheckout, '/api/shipping-rates': handleR
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/dashboard/')) return handleDashboard(request, env, LOCAL_ZIPS);
     const handler = ROUTES[url.pathname];
     if (!handler) return env.ASSETS.fetch(request);
     if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);

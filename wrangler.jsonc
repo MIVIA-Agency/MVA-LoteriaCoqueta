@@ -9,8 +9,13 @@
   "routes": [
     { "pattern": "loteriacoqueta.com", "custom_domain": true },
     { "pattern": "www.loteriacoqueta.com", "custom_domain": true }
+  ],
+  // Order dashboard (/dashboard): checkbox progress per order, stored as key metadata.
+  "kv_namespaces": [
+    { "binding": "DASHBOARD", "id": "f38c4dc1fa174327b7e6d46467e13539" }
   ]
   // Secrets (set with `npx wrangler secret put <NAME>`, never commit):
   //   STRIPE_SECRET_KEY, SHIPPO_API_KEY,
   //   SHIP_FROM_NAME, SHIP_FROM_STREET, SHIP_FROM_CITY, SHIP_FROM_STATE, SHIP_FROM_ZIP
+  //   STRIPE_READ_KEY (restricted: Checkout Sessions read + PaymentIntents read), DASHBOARD_PASSWORD
 }

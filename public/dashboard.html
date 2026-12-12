@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Lotería Coqueta</title>
+<link rel="icon" href="assets/logo.png">
+<style>
+  :root { --pink:#c9195c; --plum:#5a1530; --ink:#2b2230; --muted:#7a6f80; --line:#eadde4; --bg:#fff7ef; --warn:#c77700; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); padding:12px 16px; }
+  .bar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  h1 { margin:0; font-size:20px; color:var(--plum); }
+  .stats { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .stats b { color:var(--ink); font-size:15px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .tabs button, .small { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; cursor:pointer; font:inherit; font-size:13px; color:var(--ink); }
+  .tabs button.on { background:var(--pink); border-color:var(--pink); color:#fff; }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  input, select, textarea { font:inherit; font-size:14px; border:1px solid var(--line); border-radius:8px; padding:6px 10px; background:#fff; color:var(--ink); }
+  .tools input { flex:1; min-width:200px; }
+  main { max-width:1000px; margin:0 auto; padding:16px 16px 60px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .card.done { opacity:.55; }
+  .top { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline; }
+  .name { font-weight:700; font-size:16px; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:2px; }
+  .t-ship { background:#e6f0ff; color:#2457b5; } .t-local { background:#e5f6ec; color:#1f7a45; } .t-trip { background:#fff1dc; color:#9a5a00; }
+  .t-en { background:#f1e9ff; color:#6b3fb8; } .t-es { background:#ffe9f1; color:#b5285a; } .t-new { background:var(--pink); color:#fff; }
+  .meta { color:var(--muted); font-size:13px; }
+  ul.items { margin:8px 0; padding-left:18px; }
+  .cnote { background:#f3f7ff; border-left:3px solid #2457b5; padding:6px 10px; font-size:13px; margin:8px 0; border-radius:4px; }
+  .hold { background:#ffe3e3; color:#a11; font-weight:700; padding:8px 10px; border-radius:6px; margin:8px 0; font-size:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0; font-size:13px; color:var(--muted); }
+  textarea { width:100%; min-height:38px; resize:vertical; font-size:13px; background:#fffbea; }
+  .checks { display:flex; gap:16px; flex-wrap:wrap; margin:10px 0 6px; }
+  .checks label { display:flex; gap:6px; align-items:center; cursor:pointer; font-size:14px; }
+  .checks input { width:18px; height:18px; accent-color:var(--pink); }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:6px; }
+  .actions button, .actions a { font:inherit; font-size:13px; border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; cursor:pointer; color:var(--ink); text-decoration:none; }
+  .actions .wa { background:#25d366; border-color:#25d366; color:#fff; }
+  .actions input { width:240px; font-size:13px; }
+  details { margin-top:8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+  pre { white-space:pre-wrap; background:var(--bg); border-radius:8px; padding:10px; font:13px/1.45 system-ui,sans-serif; margin:6px 0 0; }
+  table { border-collapse:collapse; width:100%; background:#fff; border:1px solid var(--line); }
+  th, td { text-align:left; padding:7px 12px; border-bottom:1px solid var(--line); font-size:14px; }
+  th { background:#fbeef4; }
+  #login { max-width:360px; margin:15vh auto; background:#fff; border:1px solid var(--line); border-radius:16px; padding:24px; text-align:center; }
+  #login input { width:100%; margin:12px 0; font-size:16px; padding:10px; }
+  #login button { width:100%; background:var(--pink); color:#fff; border:0; border-radius:999px; padding:10px; font:inherit; font-weight:600; cursor:pointer; }
+  .err { color:#a11; font-size:13px; min-height:18px; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 16px; border-radius:8px; opacity:0; transition:.2s; pointer-events:none; z-index:9; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <h1>🌸 Lotería Coqueta</h1>
+  <p class="meta">Dashboard de pedidos</p>
+  <input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password">
+  <button type="submit">Entrar</button>
+  <p class="err" id="lerr"></p>
+</form>
+
+<div id="app" hidden>
+  <header>
+    <div class="bar">
+      <h1>🌸 Pedidos</h1>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="small" id="refresh">↻ Actualizar</button>
+        <button class="small" id="importBtn">Importar progreso</button>
+        <button class="small" id="logout">Salir</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="🔍 Buscar nombre, ciudad, correo o teléfono">
+      <select id="sort"><option value="urg">⚡ Más urgentes primero</option><option value="old">🗓 Más antiguos primero</option><option value="new">🆕 Más recientes primero</option></select>
+    </div>
+  </header>
+  <main id="main"><p class="meta">Cargando pedidos…</p></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Parsing what the checkout wrote in Stripe ---------- */
+const COLORS = [ // [Spanish, English]
+  ['Celeste turquesa','Turquoise'], ['Verde agua','Teal'], ['Rosa bebé','Baby pink'], ['Morado','Purple'], ['Verde','Green'],
+  ['Rojo','Red'], ['Amarillo','Yellow'], ['Azul','Blue'],
+];
+const KINDS = [ // [match, Spanish, English]
+  [/kit/i, 'Kit completo', 'Complete kit'], [/fichero/i, 'Fichero', 'Fichero'], [/caja|card box/i, 'Caja para cartas', 'Card box'],
+  [/porta bebida|can holder/i, 'Porta bebida', 'Can holder'], [/snack/i, 'Contenedor para snacks', 'Snack container'],
+  [/desinfectante|sanitizer/i, 'Porta desinfectante', 'Hand sanitizer holder'], [/colgador|purse hook/i, 'Colgador de bolsa', 'Purse hook'],
+  [/abre latas|can opener/i, 'Llavero abre latas', 'Keychain can opener'],
+];
+function parseLine(line) {
+  const qty = Number((line.match(/^(\d+)\s*×/) || [])[1] || 1);
+  const head = line.replace(/^\d+\s*×\s*/, '');
+  const kindTxt = head.split(/:| · /)[0];
+  const k = KINDS.find(([re]) => re.test(kindTxt));
+  const design = (head.match(/\b(Sakura|Mandala|Liso|Plain)\b/) || [])[1] || '';
+  const col = [...COLORS].sort((a, b) => b[0].length - a[0].length).find(([es, en]) =>
+    new RegExp(`(Color: |· )(${es}|${en})\\b`, 'i').test(head) || head.toLowerCase().includes(es.toLowerCase()));
+  const size = (head.match(/(?:Tamaño|Size): ([^·]+)/) || [])[1]?.trim() || '';
+  const notes = (head.match(/(?:Notas|Notes): ([\s\S]*)$/) || [])[1]?.trim() || '';
+  const coinTxt = head.replace(/(?:Notas|Notes): [\s\S]*$/, '');
+  let org = null, from = null;
+  if (k && /Kit|Fichero/.test(k[1])) {
+    if (/4Q\/3D\/2N/.test(coinTxt)) org = 'mix';
+    else if (/3Q\/3D\/2N|3\/3\/2|3 quarters, 3 dimes/i.test(coinTxt)) { org = 'mix'; from = '3/3/2'; }
+    else if (/pesos/i.test(coinTxt)) org = 'peso';
+    else if (/personalizado|custom/i.test(coinTxt)) { org = 'pers'; from = (coinTxt.match(/\((\d+Q[^)]*)\)/) || [])[1] || 'Personalizado'; }
+    else if (/\b7Q\b/.test(coinTxt)) { org = 'q8'; from = '7Q'; }
+    else if (/\b8Q\b|solo quarters|quarters only/i.test(coinTxt)) org = 'q8';
+  }
+  const item = { kind: k ? k[1] : kindTxt.trim(), kindEn: k ? k[2] : kindTxt.trim(), d: design, c: col ? col[0] : '', cEn: col ? col[1] : '', size, org, from, raw: line };
+  return { qty, item, notes };
+}
+
+/* ---------- Messages ---------- */
+const ORG = {
+  es:{ mix:'Mixto (4 quarters, 3 dimes y 2 nickels)', old:'Mixto (3 quarters, 3 dimes y 2 nickels)', q8:'Solo quarters (8)', peso:'Pesos mexicanos (2 de $1, $2, $5 y $10)', pers:'por elegir (ver abajo)' },
+  en:{ mix:'Mixed (4 quarters, 3 dimes, 2 nickels)', old:'Mixed (3 quarters, 3 dimes, 2 nickels)', q8:'Quarters only (8)', peso:'Mexican pesos (2 each of $1, $2, $5, $10)', pers:'to choose (see below)' },
+};
+const itemLine = (i, L) => {
+  const kind = L === 'en' ? i.kindEn : i.kind, color = L === 'en' ? (i.cEn || i.c) : i.c;
+  const parts = [kind, i.size, i.d, color].filter(Boolean);
+  return `• ${parts.join(' · ')}${i.org ? (L === 'en' ? ' · Coins: ' : ' · Monedas: ') + ORG[L][i.org] : ''}`;
+};
+const addrText = (o) => [o.shipName && o.shipName !== o.name ? o.shipName : '', o.addr.line1, o.addr.line2, `${o.addr.city}, ${o.addr.state} ${o.addr.zip}`].filter(Boolean).join(', ');
+function confirmMsg(o) {
+  const L = o.lang, es = L === 'es', items = o.items;
+  const upgraded = items.some((i) => i.from && i.org !== 'pers' && i.org !== 'old'), pers = items.some((i) => i.org === 'pers');
+  let m = es ? `¡Hola ${o.first}! 🌸 Te escribo de parte de Lotería Coqueta para confirmar tu pedido:\n\n`
+             : `Hi ${o.first}! 🌸 This is Lotería Coqueta, writing to confirm your order:\n\n`;
+  m += items.map((i) => itemLine(i, L)).join('\n') + '\n\n';
+  if (upgraded) m += es
+    ? `✨ ¡Buenas noticias! Mejoramos nuestro organizador de monedas: ahora cada moneda tiene su lugar a la medida y cabe más. Tu pedido ya viene con la versión nueva (arriba ya aparece actualizado).\n\n`
+    : `✨ Good news! We improved our coin organizer: every coin now has its own made-to-fit spot, and it holds more. Your order comes with the new version (updated above).\n\n`;
+  if (pers) m += es
+    ? `Una actualización: mejoramos el organizador para que cada moneda tenga su lugar a la medida, así que ya no tenemos la opción personalizada. 🙏 Puedes elegir:\n1️⃣ Mixto: 4 quarters, 3 dimes y 2 nickels\n2️⃣ Solo quarters: 8\n¿Cuál prefieres?\n\n`
+    : `One update: we improved the organizer so every coin has its own made-to-fit spot, so we no longer offer the custom option. 🙏 You can choose:\n1️⃣ Mixed: 4 quarters, 3 dimes, 2 nickels\n2️⃣ Quarters only: 8\nWhich one would you like?\n\n`;
+  if (o.del === 'local') m += es
+    ? `🚗 Como estás en ${o.addr.city}, te lo entregamos en persona sin costo. Te avisamos en cuanto esté listo para ponernos de acuerdo en el día y la hora. 🎄\n\n`
+    : `🚗 Since you're in ${o.addr.city}, we'll deliver it to you in person at no cost. We'll message you as soon as it's ready to set up a day and time. 🎄\n\n`;
+  else if (o.del === 'trip') m += es
+    ? `🚗 Vamos a estar en tu área y te lo entregamos en persona en ${addrText(o)}. Te avisamos el día y te mandamos una foto al dejarlo. 🎄\n\n`
+    : `🚗 We'll be in your area and will deliver it in person to ${addrText(o)}. We'll let you know the day and send you a photo when we drop it off. 🎄\n\n`;
+  else m += es
+    ? `📦 Una vez que esté listo, lo enviaremos por USPS a:\n${addrText(o)}\nTe mandamos el número de rastreo en cuanto salga. 🎄\n\n`
+    : `📦 Once it's ready, we'll ship it with USPS to:\n${addrText(o)}\nWe'll send you the tracking number as soon as it ships. 🎄\n\n`;
+  m += es ? `Por favor revisa que todo esté correcto. ¡Muchas gracias por tu compra! 💕` : `Please check that everything looks right. Thank you so much for your order! 💕`;
+  return m;
+}
+function nextMsg(o) {
+  const es = o.lang === 'es';
+  if (o.del !== 'ship') return es
+    ? `¡Hola ${o.first}! 🌸 Tu pedido de Lotería Coqueta ya está listo. 🎁 ¿Qué día y hora te queda bien para entregártelo en ${addrText(o)}?`
+    : `Hi ${o.first}! 🌸 Your Lotería Coqueta order is ready. 🎁 What day and time works best for us to deliver it to ${addrText(o)}?`;
+  const t = o.s.track || '________', url = `https://tools.usps.com/go/TrackConfirmAction?tLabels=${t}`;
+  return es
+    ? `¡Hola ${o.first}! 🌸 Tu pedido de Lotería Coqueta ya va en camino por USPS. 📦\n\nNúmero de rastreo: ${t}\nRastréalo aquí: ${url}\n\nPuede decir "Label created" hasta que USPS lo escanee. ¡Gracias por tu compra! 🎄💕`
+    : `Hi ${o.first}! 🌸 Your Lotería Coqueta order is on its way with USPS. 📦\n\nTracking number: ${t}\nTrack it here: ${url}\n\nIt may say "Label created" until USPS scans it. Thank you for your order! 🎄💕`;
+}
+
+/* ---------- Data ---------- */
+let RAW = [], STATE = {}, ORDERS = [];
+let tab = 'todo', sortMode = 'urg', query = '';
+const KEY = 'lc_dash_key';
+const titleCase = (s) => s.toLowerCase().replace(/(^|\s|-)\p{L}/gu, (c) => c.toUpperCase());
+
+function build() {
+  ORDERS = RAW.map((r) => {
+    const s = STATE[r.id] || {};
+    const items = [], custNotes = [];
+    for (const line of r.lines) {
+      const { qty, item, notes } = parseLine(line);
+      if (notes) custNotes.push(notes);
+      let it = item;
+      if (it.org === 'pers' && s.choice) it = { ...it, org: s.choice };
+      if (s.old && it.org === 'mix' && it.from === '3/3/2') it = { ...it, org: 'old', from: null };
+      for (let n = 0; n < qty; n++) items.push(it);
+    }
+    const name = titleCase(r.name.trim());
+    return {
+      ...r, s, items, name, first: name.split(/\s+/)[0] || name,
+      del: s.del || (r.local ? 'local' : 'ship'),
+      date: new Date(r.created * 1000),
+      custNotes: custNotes.join(' · '),
+      asap: !!s.asap || /pronto posible|lo antes posible|asap|urgente/i.test(custNotes.join(' ')),
+      isNew: !STATE[r.id],
+      hold: items.some((i) => i.org === 'pers'),
+    };
+  });
+}
+const OUT_OF_TX = (o) => o.addr.state && o.addr.state !== 'TX';
+const urgency = (o) => o.s.out ? 9 : o.asap ? 0 : o.del === 'trip' ? 1 : o.del === 'ship' && OUT_OF_TX(o) ? 2 : o.del === 'ship' ? 3 : 4;
+const URG = ['⚡ Lo antes posible', '🚗 Entrega en persona (viaje)', '✈️ Envío fuera de Texas', '📦 Envío en Texas', '🏠 Valle (entrega en persona)'];
+const DEL = { ship:['t-ship','📦 USPS'], local:['t-local','🚗 Local'], trip:['t-trip','🚗 En persona (viaje)'] };
+
+/* ---------- API ---------- */
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { 'content-type': 'application/json', 'x-dashboard-key': localStorage.getItem(KEY) || '', ...(opts.headers || {}) } });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { showLogin('Contraseña incorrecta.'); throw new Error('401'); }
+  if (!res.ok) throw new Error(data.error || res.status);
+  return data;
+}
+async function load() {
+  try {
+    const d = await api('/api/dashboard/orders');
+    RAW = d.orders; STATE = d.state; build(); render();
+  } catch (e) { if (e.message !== '401') document.getElementById('main').innerHTML = `<p class="err">No se pudieron cargar los pedidos: ${esc(e.message)}</p>`; }
+}
+async function save(o, patch) {
+  try {
+    const d = await api('/api/dashboard/state', { method: 'POST', body: JSON.stringify({ id: o.id, patch }) });
+    STATE[o.id] = d.state; build(); render();
+  } catch (e) { if (e.message !== '401') toast('No se guardó: ' + e.message); }
+}
+
+/* ---------- UI ---------- */
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const wa = (o, text) => `https://wa.me/1${o.phone}?text=${encodeURIComponent(text)}`;
+const fmtDate = (d) => d.toLocaleString('es-MX', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+const fmtPhone = (p) => p.length === 10 ? `(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}` : p;
+
+const TABS = [
+  ['todo', 'Todos', () => true],
+  ['msg', 'Falta mensaje', (o) => !o.s.msg],
+  ['make', 'Por hacer', (o) => !o.s.made],
+  ['out', 'Por enviar / entregar', (o) => o.s.made && !o.s.out],
+  ['done', 'Terminados', (o) => o.s.out],
+  ['prod', '🛠 Lista de producción', null],
+];
+
+function card(o) {
+  const s = o.s, [dc, dl] = DEL[o.del], cm = confirmMsg(o), nm = nextMsg(o);
+  const hasPers = o.lines.some((l) => /personalizado|custom/i.test(l));
+  return `<div class="card ${s.out ? 'done' : ''}" data-card="${o.id}">
+    <div class="top">
+      <div><span class="name">${esc(o.name)}</span>${o.isNew ? '<span class="tag t-new">NUEVO</span>' : ''}<span class="tag ${dc}">${dl}</span><span class="tag t-${o.lang}">${o.lang.toUpperCase()}</span></div>
+      <div class="meta">${esc(addrText(o))}</div>
+    </div>
+    <div class="meta">🗓 ${fmtDate(o.date)} · ${URG[urgency(o)] || '✔ Terminado'} · $${(o.total / 100).toFixed(2)}${o.paymentLink ? ' · Payment Link' : ''}</div>
+    <div class="meta">📱 ${fmtPhone(o.phone)} · ✉️ ${esc(o.email)}</div>
+    ${o.hold ? `<div class="hold">⛔ ESPERANDO QUE ELIJA: no hacerlo ni crear etiqueta todavía.</div>` : ''}
+    <ul class="items">${o.items.map((i) => `<li>${esc(itemLine(i, 'es').slice(2))}${i.from ? ` <span class="meta">(pagó: ${esc(i.from)})</span>` : ''}</li>`).join('')}</ul>
+    ${o.custNotes ? `<div class="cnote">💬 Nota del cliente: ${esc(o.custNotes)}</div>` : ''}
+    <div class="row">
+      <label>Entrega: <select data-k="del"><option value="ship" ${o.del === 'ship' ? 'selected' : ''}>📦 USPS</option><option value="local" ${o.del === 'local' ? 'selected' : ''}>🚗 Local (Valle)</option><option value="trip" ${o.del === 'trip' ? 'selected' : ''}>🚗 En persona (viaje)</option></select></label>
+      ${hasPers ? `<label>Eligió: <select data-k="choice"><option value="">— todavía no —</option><option value="mix" ${s.choice === 'mix' ? 'selected' : ''}>Mixto 4/3/2</option><option value="q8" ${s.choice === 'q8' ? 'selected' : ''}>8 quarters</option></select></label>` : ''}
+      ${o.lines.some((l) => /3Q\/3D\/2N|3\/3\/2/.test(l)) ? `<label><input type="checkbox" data-k="old" ${s.old ? 'checked' : ''}> Lleva organizador viejo 3/3/2</label>` : ''}
+      <label><input type="checkbox" data-k="asap" ${s.asap ? 'checked' : ''}> ⚡ Urgente</label>
+    </div>
+    <textarea data-k="note" placeholder="Notas internas (solo las ve la familia)">${esc(s.note || '')}</textarea>
+    <div class="checks">
+      <label><input type="checkbox" data-k="msg" ${s.msg ? 'checked' : ''}> Mensaje enviado</label>
+      <label><input type="checkbox" data-k="made" ${s.made ? 'checked' : ''} ${o.hold ? 'disabled' : ''}> Hecho</label>
+      <label><input type="checkbox" data-k="out" ${s.out ? 'checked' : ''} ${o.hold ? 'disabled' : ''}> ${o.del === 'ship' ? 'Enviado' : 'Entregado'}</label>
+    </div>
+    <div class="actions">
+      ${o.phone ? `<a class="wa" data-wa="confirm" href="${wa(o, cm)}" target="_blank">WhatsApp: confirmación</a>` : ''}
+      <button data-copy="c">Copiar confirmación</button>
+      ${o.hold ? '' : `${o.phone ? `<a class="wa" href="${wa(o, nm)}" target="_blank">WhatsApp: ${o.del === 'ship' ? 'rastreo' : 'ya está listo'}</a>` : ''}
+      <button data-copy="n">Copiar ${o.del === 'ship' ? 'rastreo' : 'listo'}</button>
+      ${o.del === 'ship' ? `<input placeholder="Número de rastreo" data-k="track" value="${esc(s.track || '')}">` : ''}`}
+    </div>
+    <details><summary>Ver mensajes y lo que dice Stripe</summary><pre>${esc(cm)}</pre><pre>${esc(nm)}</pre><pre>${esc(o.lines.join('\n'))}</pre></details>
+  </div>`;
+}
+
+function production() {
+  const rows = {};
+  ORDERS.filter((o) => !o.s.made).forEach((o) => o.items.forEach((i) => {
+    const k = [i.kind, i.size, i.d, i.c, i.org === 'pers' ? '⛔ esperando que elija' : i.org ? ORG.es[i.org] : ''].join('|');
+    (rows[k] ||= { n: 0, who: [] }); rows[k].n++; rows[k].who.push(o.first);
+  }));
+  const list = Object.entries(rows).sort((a, b) => a[0].localeCompare(b[0]));
+  const total = list.reduce((s, [, r]) => s + r.n, 0);
+  return `<p class="meta">Lo que falta por hacer (pedidos sin marcar "Hecho"): <b>${total} piezas</b>.</p>
+  <table><tr><th>#</th><th>Pieza</th><th>Diseño</th><th>Color</th><th>Monedas</th><th>Para</th></tr>
+  ${list.map(([k, r]) => { const [kind, size, d, c, org] = k.split('|'); return `<tr><td><b>${r.n}</b></td><td>${esc(kind)}${size ? ' ' + esc(size) : ''}</td><td>${esc(d)}</td><td>${esc(c)}</td><td>${esc(org || '—')}</td><td class="meta">${esc(r.who.join(', '))}</td></tr>`; }).join('')}
+  </table>`;
+}
+
+function render() {
+  const n = (f) => ORDERS.filter(f).length;
+  const pieces = ORDERS.reduce((s, o) => s + o.items.length, 0);
+  document.getElementById('stats').innerHTML =
+    `<span><b>${ORDERS.length}</b> pedidos · ${pieces} piezas</span><span><b>${n((o) => o.isNew)}</b> nuevos</span><span><b>${n((o) => !o.s.msg)}</b> falta mensaje</span><span><b>${n((o) => !o.s.made)}</b> por hacer</span><span><b>${n((o) => o.s.made && !o.s.out)}</b> por enviar/entregar</span><span><b>${n((o) => o.s.out)}</b> terminados</span>`;
+  document.getElementById('tabs').innerHTML = TABS.map(([id, label, f]) =>
+    `<button data-tab="${id}" class="${tab === id ? 'on' : ''}">${label}${f ? ` (${n(f)})` : ''}</button>`).join('');
+  const t = TABS.find((x) => x[0] === tab), q = query.toLowerCase();
+  const list = ORDERS.filter(t[2] || (() => true))
+    .filter((o) => !q || `${o.name} ${o.shipName} ${o.addr.city} ${o.email} ${o.phone}`.toLowerCase().includes(q))
+    .sort((a, b) => sortMode === 'old' ? a.created - b.created : sortMode === 'new' ? b.created - a.created : urgency(a) - urgency(b) || a.created - b.created);
+  document.getElementById('main').innerHTML = t[2] ? (list.map(card).join('') || '<p class="meta">Nada aquí. 🎉</p>') : production();
+}
+
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600); }
+const orderOf = (el) => ORDERS.find((o) => o.id === el.closest('[data-card]')?.dataset.card);
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab]');
+  if (b) { tab = b.dataset.tab; render(); return; }
+  const c = e.target.closest('[data-copy]');
+  if (c) { const o = orderOf(c); navigator.clipboard.writeText(c.dataset.copy === 'c' ? confirmMsg(o) : nextMsg(o)).then(() => toast('Copiado ✔')); }
+  const w = e.target.closest('[data-wa="confirm"]');
+  if (w) { const o = orderOf(w); if (!o.s.msg) setTimeout(() => save(o, { msg: true }), 300); }
+});
+document.addEventListener('change', (e) => {
+  const i = e.target, k = i.dataset.k; if (!k) return;
+  const o = orderOf(i); if (!o) return;
+  save(o, { [k]: i.type === 'checkbox' ? i.checked : i.value.trim() });
+});
+document.getElementById('q').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
+document.getElementById('sort').addEventListener('change', (e) => { sortMode = e.target.value; render(); });
+document.getElementById('refresh').onclick = () => { load().then(() => toast('Actualizado ✔')); };
+document.getElementById('logout').onclick = () => { localStorage.removeItem(KEY); showLogin(''); };
+window.addEventListener('focus', () => { if (!document.getElementById('app').hidden && !document.activeElement?.dataset?.k) load(); });
+
+// One-time import of progress from the old local tracker (pedidos.html → "Exportar progreso").
+document.getElementById('importBtn').onclick = async () => {
+  const txt = prompt('Pega aquí lo que copiaste con "Exportar progreso" en el archivo pedidos.html:');
+  if (!txt) return;
+  let data; try { data = JSON.parse(txt); } catch { return toast('Eso no se pudo leer.'); }
+  let done = 0;
+  for (const [email, st] of Object.entries(data)) {
+    for (const o of ORDERS.filter((x) => x.email.toLowerCase() === email.toLowerCase())) {
+      await api('/api/dashboard/state', { method: 'POST', body: JSON.stringify({ id: o.id, patch: st }) }); done++;
+    }
+  }
+  toast(`Importados: ${done} pedidos`); load();
+};
+
+function showLogin(msg) {
+  document.getElementById('app').hidden = true;
+  document.getElementById('login').hidden = false;
+  document.getElementById('lerr').textContent = msg || '';
+  document.getElementById('pw').focus();
+}
+document.getElementById('login').addEventListener('submit', (e) => {
+  e.preventDefault();
+  localStorage.setItem(KEY, document.getElementById('pw').value);
+  document.getElementById('login').hidden = true;
+  document.getElementById('app').hidden = false;
+  load();
+});
+if (localStorage.getItem(KEY)) { document.getElementById('app').hidden = false; load(); } else showLogin('');
+setInterval(() => { if (!document.getElementById('app').hidden && !document.activeElement?.dataset?.k) load(); }, 120000);
+</script>
+</body>
+</html>
