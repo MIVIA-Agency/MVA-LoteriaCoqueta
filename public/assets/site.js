@@ -401,6 +401,20 @@ if (!HOLIDAY) {
   for (const p of PRODUCTS) p.shipIncluded = (p.price ?? 0) >= FREE_SHIP_MIN;
 }
 
+// High-demand Christmas notice: no guaranteed delivery by Christmas for new orders, closed Dec 25.
+// Turns itself off after Dec 25 2026 (Texas time). The worker shows the same note at checkout.
+const RUSH = Date.now() < Date.parse('2026-12-26T06:00:00Z');
+if (RUSH) {
+  Object.assign(I18N.es, {
+    'announce': '🎄 Por alta demanda, ya no garantizamos entrega antes de Navidad en pedidos nuevos (en el Valle es más probable) · Cerrado el 25 de dic. · Envío gratis en kits y ficheros hasta el 31 de dic.',
+    'ship.prep': '⏱ Por alta demanda, tu pedido puede tardar más de lo normal y no garantizamos que llegue antes de Navidad. De Peñitas a Mercedes es más probable porque lo entregamos nosotros. Cerrado el 25 de dic.',
+  });
+  Object.assign(I18N.en, {
+    'announce': '🎄 Due to high demand, new orders are no longer guaranteed to arrive by Christmas (more likely in the Valley) · Closed Dec 25 · Free shipping on kits & ficheros through Dec 31',
+    'ship.prep': "⏱ Due to high demand, your order may take longer than usual and we can't guarantee it arrives by Christmas. From Peñitas to Mercedes it's more likely, since we deliver it ourselves. Closed Dec 25.",
+  });
+}
+
 const money = (n) => (n == null ? t('price.tbd') : '$' + (Number.isInteger(Math.round(n * 100) / 100) ? Math.round(n) : n.toFixed(2)) + ' USD');
 const availableSizes = (p) => (p.sizes || []).filter((s) => s.available !== false);
 const priceLabel = (p) => (availableSizes(p).length > 1 ? `${t('price.from')} ${money(Math.min(...availableSizes(p).map((s) => s.price)))}` : money(availableSizes(p)[0]?.price ?? p.price));

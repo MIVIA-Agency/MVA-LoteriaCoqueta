@@ -40,6 +40,10 @@
       'thanks.body': "We got your payment and you'll get a receipt by email. Your order will be ready in 3–5 business days and we'll send you the tracking number when it ships. If you live between Peñitas and Mercedes, we'll deliver it ourselves.",
       'thanks.wa': 'Questions? Message us',
     });
+    if (RUSH) { // high-demand Christmas notice, see site.js
+      I18N.es['thanks.body'] = 'Recibimos tu pago y te llegará un recibo por correo. Por alta demanda, tu pedido puede tardar más de lo normal y no garantizamos que llegue antes de Navidad. Te mandamos el número de rastreo cuando vaya en camino. Si vives de Peñitas a Mercedes, te lo llevamos nosotros. Cerrado el 25 de dic.';
+      I18N.en['thanks.body'] = "We got your payment and you'll get a receipt by email. Due to high demand, your order may take longer than usual and we can't guarantee it arrives by Christmas. We'll send you the tracking number when it ships. If you live between Peñitas and Mercedes, we'll deliver it ourselves. Closed Dec 25.";
+    }
     // Only clear the cart when Stripe sent the customer here after paying.
     if (new URLSearchParams(location.search).get('session_id')) localStorage.removeItem(CART_KEY);
     onLang(() => (document.getElementById('thanks-wa').href = waLink(t('msg.hi'))));

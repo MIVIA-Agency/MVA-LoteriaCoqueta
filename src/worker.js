@@ -86,6 +86,12 @@ const LOCAL_ZIPS = new Set([
 
 const HOLIDAY_ENDS = Date.parse('2027-01-01T06:00:00Z');
 const FREE_SHIP_MIN_CENTS = 6500;
+// High-demand Christmas note shown on the Stripe pay button, until the end of Dec 25 2026 (same as site.js RUSH).
+const RUSH_ENDS = Date.parse('2026-12-26T06:00:00Z');
+const RUSH_PREP = {
+  es: 'Por alta demanda, no garantizamos que tu pedido llegue antes de Navidad. De Peñitas a Mercedes es más probable porque lo entregamos nosotros. Cerrado el 25 de dic.',
+  en: "Due to high demand, we can't guarantee your order arrives by Christmas. From Peñitas to Mercedes it's more likely, since we deliver it ourselves. Closed Dec 25.",
+};
 
 const LABELS = {
   es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío gratis por temporada navideña', freeShipping2027: 'Envío gratis (pedido de $65 o más)', localRgv: 'Entrega local, más rápida (Peñitas a Mercedes)', prep: 'Tu pedido se prepara en 3–5 días hábiles y luego se envía.' },
@@ -242,7 +248,7 @@ export function buildCheckoutParams(cart, origin, shipping) {
   p.set('success_url', `${origin}/gracias.html?session_id={CHECKOUT_SESSION_ID}`);
   p.set('cancel_url', `${origin}/productos.html`);
   p.set('phone_number_collection[enabled]', 'true');
-  p.set('custom_text[submit][message]', L.prep);
+  p.set('custom_text[submit][message]', Date.now() < RUSH_ENDS ? RUSH_PREP[lang] : L.prep);
 
   items.forEach((it, i) => {
     p.set(`line_items[${i}][quantity]`, String(it.qty));
