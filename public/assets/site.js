@@ -476,7 +476,7 @@ const Cart = {
 };
 
 // Extra 100-token packs on a fichero (old carts stored `true` for one pack).
-const extraPacks = (i) => (i.extra === true ? 1 : Math.max(0, Math.min(99, Math.floor(Number(i.extra) || 0))));
+const extraPacks = (i) => (i.extra === true ? 1 : Math.max(0, Math.min(10, Math.floor(Number(i.extra) || 0))));
 
 // Price of one unit, taking the chosen size and extra tokens into account.
 function unitPrice(i) {

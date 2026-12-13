@@ -282,10 +282,10 @@
       document.getElementById('extra-note').textContent = t('opt.extraNote', { price: money(product.extraFichas) });
       document.getElementById('extra-box').classList.toggle('!border-rose', state.extra > 0);
       document.getElementById('x-minus').disabled = state.extra === 0;
-      document.getElementById('x-plus').disabled = state.extra >= 99;
+      document.getElementById('x-plus').disabled = state.extra >= 10;
     }
     document.getElementById('x-minus').onclick = () => { state.extra = Math.max(0, state.extra - 1); renderExtra(); update(); };
-    document.getElementById('x-plus').onclick = () => { state.extra = Math.min(99, state.extra + 1); renderExtra(); update(); };
+    document.getElementById('x-plus').onclick = () => { state.extra = Math.min(10, state.extra + 1); renderExtra(); update(); };
     onLang(renderExtra);
 
     document.getElementById('q-minus').onclick = () => { state.qty = Math.max(1, state.qty - 1); update(); };

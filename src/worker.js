@@ -147,7 +147,7 @@ function validateItem(raw, lang) {
     // Number of 100-token packs (old carts sent `true` for one pack).
     const packs = raw.extra === true ? 1 : Number(raw.extra);
     if (!product.extra) fail('extra tokens not offered');
-    if (!Number.isInteger(packs) || packs < 1 || packs > 99) fail('bad extra tokens');
+    if (!Number.isInteger(packs) || packs < 1 || packs > 10) fail('bad extra tokens');
     cents += product.extra.cents * packs;
     if (grams != null) grams += product.extra.grams * packs; // the fichero has no weight yet (ships free); see pending box weights
     details.push(L.extra(packs * 100));
