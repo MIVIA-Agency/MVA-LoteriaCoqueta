@@ -116,6 +116,8 @@
 /* ---------- Catalog (same names and prices as the website) ---------- */
 const PRODUCTS = [ // id, Spanish, English, price, has coin organizer
   ['fichero', 'Fichero', 'Fichero', 39.99, true],
+  ['fichero-extra', 'Fichero + 100 fichas extra', 'Fichero + 100 extra tokens', 49.98, true],
+  ['fichas-extra', '100 fichas extra (solas)', '100 extra tokens (only)', 9.99, false],
   ['kit-completo', 'Kit completo', 'Complete kit', 69.99, true],
   ['caja-cartas', 'Caja para cartas chica', 'Small card box', 9.99, false],
   ['porta-bebida', 'Porta bebida', 'Can holder', 14.99, false],
@@ -160,7 +162,8 @@ function parseLine(line) {
     else if (/\b7Q\b/.test(coinTxt)) { org = 'q8'; from = '7Q'; }
     else if (/\b8Q\b|solo quarters|quarters only/i.test(coinTxt)) org = 'q8';
   }
-  const item = { kind: k ? k[1] : kindTxt.trim(), kindEn: k ? k[2] : kindTxt.trim(), d: design, c: col ? col[0] : '', cEn: col ? col[1] : '', size, org, from };
+  const extra = /fichas extra|extra tokens/i.test(coinTxt);
+  const item = { kind: (k ? k[1] : kindTxt.trim()) + (extra ? ' + 100 fichas extra' : ''), kindEn: (k ? k[2] : kindTxt.trim()) + (extra ? ' + 100 extra tokens' : ''), d: design, c: col ? col[0] : '', cEn: col ? col[1] : '', size, org, from };
   return { qty, item, notes };
 }
 

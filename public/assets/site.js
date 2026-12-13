@@ -59,6 +59,7 @@ const I18N = {
 
     'opt.design': 'Diseño', 'opt.color': 'Color', 'opt.coins': 'Organizador de monedas',
     'opt.notes': 'Notas', 'opt.optional': '(opcional)',
+    'opt.extra': 'Fichas extra', 'opt.extraAdd': 'Agregar 100 fichas magnéticas extra', 'opt.extraNote': 'Para que alcancen para más jugadores.', 'opt.extraShort': '+100 fichas extra',
     'opt.notesPh': 'Ej. es para regalo, fecha que lo necesitas, etc.',
     'opt.add': 'Agregar al pedido', 'opt.added': '¡Agregado a tu pedido! ✿',
     'opt.back': '← Todos los productos', 'opt.includes': 'Incluye',
@@ -157,6 +158,7 @@ const I18N = {
 
     'opt.design': 'Design', 'opt.color': 'Color', 'opt.coins': 'Coin organizer',
     'opt.notes': 'Notes', 'opt.optional': '(optional)',
+    'opt.extra': 'Extra tokens', 'opt.extraAdd': 'Add 100 extra magnetic tokens', 'opt.extraNote': 'So there are enough for more players.', 'opt.extraShort': '+100 extra tokens',
     'opt.notesPh': "E.g. it's a gift, the date you need it, etc.",
     'opt.add': 'Add to order', 'opt.added': 'Added to your order! ✿',
     'opt.back': '← All products', 'opt.includes': "What's included",
@@ -316,6 +318,7 @@ const PRODUCTS = [
     },
     includes: { es: ['Bote fichero', '100 fichas magnéticas', 'Palita magnética', 'Organizador de monedas'], en: ['Canister', '100 magnetic tokens', 'Magnetic scoop', 'Coin organizer'] },
     coins: true,
+    extraFichas: 9.99, // optional add-on: +100 magnetic tokens (worker CATALOG fichero.extra)
   },
   {
     id: 'caja-cartas', num: 3, group: 'pieces', price: 9.99,
@@ -475,8 +478,9 @@ const Cart = {
 // Price of one unit, taking the chosen size into account.
 function unitPrice(i) {
   const p = productById(i.productId);
-  if (p.sizes) return (p.sizes.find((s) => s.id === i.size) || p.sizes[0]).price;
-  return p.price;
+  const extra = i.extra && p.extraFichas ? p.extraFichas : 0;
+  if (p.sizes) return (p.sizes.find((s) => s.id === i.size) || p.sizes[0]).price + extra;
+  return p.price + extra;
 }
 const lineTotal = (i) => { const u = unitPrice(i); return u == null ? null : u * i.qty; };
 
@@ -486,6 +490,7 @@ function itemSummary(i) {
   if (p.sizes) parts.push(`${t('opt.size')}: ${L((p.sizes.find((s) => s.id === i.size) || p.sizes[0]).name)}`);
   parts.push(`${t('opt.design')}: ${L(designById(i.design).name)}`, `${t('opt.color')}: ${L(colorById(i.color).name)}`);
   if (i.coins) parts.push(`${t('coins.label')}: ${coinsText(i.coins)}`);
+  if (i.extra && p.extraFichas) parts.push(t('opt.extraShort'));
   return parts.join(' · ');
 }
 
@@ -684,7 +689,7 @@ const needsShipping = () => {
   if (!items.length) return false;
   return HOLIDAY ? !items.some((i) => productById(i.productId).shipIncluded) : Cart.total() < FREE_SHIP_MIN;
 };
-const cartSignature = () => Cart.get().map((i) => `${i.productId}:${i.size || ''}:${i.qty}`).sort().join(',');
+const cartSignature = () => Cart.get().map((i) => `${i.productId}:${i.size || ''}:${i.extra ? 'x' : ''}:${i.qty}`).sort().join(',');
 const SHIP_KEY = 'lc_ship_v1';
 const Ship = Object.assign({ address: {}, rates: null, service: null, sig: '' }, JSON.parse(sessionStorage.getItem(SHIP_KEY) || '{}'));
 const saveShip = () => sessionStorage.setItem(SHIP_KEY, JSON.stringify(Ship));
@@ -761,7 +766,7 @@ async function getRates() {
   if (!['name', 'street1', 'city', 'state', 'zip'].every((k) => (a[k] || '').trim())) { msg.textContent = t('ship.incomplete'); msg.classList.remove('hidden'); return; }
   btn.disabled = true; btn.textContent = t('ship.calcing');
   try {
-    const items = Cart.get().map(({ productId, qty, design, color, size }) => ({ productId, qty, design, color, size }));
+    const items = Cart.get().map(({ productId, qty, design, color, size, extra }) => ({ productId, qty, design, color, size, extra }));
     const res = await fetch('/api/shipping-rates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: LANG, items, address: a }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error(data.error || res.status), { status: res.status });
@@ -778,7 +783,7 @@ async function getRates() {
 
 /* ---------- Stripe checkout (server: src/worker.js → POST /api/checkout) ---------- */
 async function startCheckout(btn, errorEl) {
-  const items = Cart.get().map(({ productId, qty, design, color, coins, size, notes }) => ({ productId, qty, design, color, coins, size, notes }));
+  const items = Cart.get().map(({ productId, qty, design, color, coins, size, notes, extra }) => ({ productId, qty, design, color, coins, size, notes, extra }));
   if (!items.length) return;
   if (needsShipping() && !Ship.service) { errorEl.textContent = t('ship.needRate'); errorEl.classList.remove('hidden'); return; }
   btn.disabled = true;

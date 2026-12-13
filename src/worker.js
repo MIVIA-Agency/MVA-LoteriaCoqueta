@@ -18,7 +18,7 @@ import { handleDashboard } from './dashboard.js';
 // grams / mm are the bare piece. TODO: replace with packed weights once the client weighs them.
 const CATALOG = {
   'kit-completo': { name: { es: 'Kit completo', en: 'Complete kit' }, cents: 6999, coins: true, freeShipping: true, soldOut: true }, // sold out for now (same as site.js)
-  'fichero': { name: { es: 'Fichero', en: 'Fichero (token canister)' }, cents: 3999, coins: true, freeShipping: true },
+  'fichero': { name: { es: 'Fichero', en: 'Fichero (token canister)' }, cents: 3999, coins: true, freeShipping: true, extra: { cents: 999, grams: 150 } }, // extra = optional +100 tokens (same as site.js extraFichas; grams is an estimate)
   'caja-cartas': {
     name: { es: 'Caja para cartas', en: 'Card box' },
     sizes: {
@@ -96,8 +96,8 @@ const RUSH_PREP = {
 };
 
 const LABELS = {
-  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', freeShipping: 'Envío gratis por temporada navideña', freeShipping2027: 'Envío gratis (pedido de $65 o más)', localRgv: 'Entrega local, más rápida (Peñitas a Mercedes)', prep: 'Tu pedido se prepara en 3–5 días hábiles y luego se envía.' },
-  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', freeShipping: 'Free holiday shipping', freeShipping2027: 'Free shipping (order of $65+)', localRgv: 'Local delivery, faster (Peñitas to Mercedes)', prep: 'Your order is ready in 3–5 business days, then it ships.' },
+  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', extra: '+100 fichas extra', freeShipping: 'Envío gratis por temporada navideña', freeShipping2027: 'Envío gratis (pedido de $65 o más)', localRgv: 'Entrega local, más rápida (Peñitas a Mercedes)', prep: 'Tu pedido se prepara en 3–5 días hábiles y luego se envía.' },
+  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', extra: '+100 extra tokens', freeShipping: 'Free holiday shipping', freeShipping2027: 'Free shipping (order of $65+)', localRgv: 'Local delivery, faster (Peñitas to Mercedes)', prep: 'Your order is ready in 3–5 business days, then it ships.' },
 };
 
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
@@ -141,6 +141,13 @@ function validateItem(raw, lang) {
     if (!preset.mix && total !== 8) fail('coin columns must add up to 8');
     if (preset.mix && keys.some((k) => preset.mix[k] !== v[k])) fail('coin mix does not match option');
     details.push(`${L.coins}: ${preset.name[lang]} (${keys.filter((k) => v[k]).map((k) => v[k] + tag[k]).join('/')})`);
+  }
+
+  if (raw.extra) {
+    if (!product.extra) fail('extra tokens not offered');
+    cents += product.extra.cents;
+    if (grams != null) grams += product.extra.grams; // the fichero has no weight yet (ships free); see pending box weights
+    details.push(L.extra);
   }
 
   const notes = String(raw.notes || '').replace(/\s+/g, ' ').trim().slice(0, 200);
