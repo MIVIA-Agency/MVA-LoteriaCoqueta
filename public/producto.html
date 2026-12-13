@@ -66,11 +66,14 @@
 
           <fieldset id="extra-block" class="hidden">
             <legend class="font-semibold text-plum mb-3"><span class="step"></span> <span data-i18n="opt.extra"></span> <span class="font-normal text-plum/60" data-i18n="opt.optional"></span></legend>
-            <label class="flex items-center gap-3 rounded-2xl bg-white border-2 border-plum/15 p-4 cursor-pointer has-[:checked]:border-rose">
-              <input type="checkbox" id="extra" class="w-5 h-5 accent-rose shrink-0">
-              <span class="flex-1"><span class="block font-semibold text-plum" data-i18n="opt.extraAdd"></span><span class="block text-xs text-plum/60 mt-0.5" data-i18n="opt.extraNote"></span></span>
-              <span id="extra-price" class="font-semibold text-rose"></span>
-            </label>
+            <div id="extra-box" class="flex flex-wrap items-center gap-3 rounded-2xl bg-white border-2 border-plum/15 p-4">
+              <span class="flex-1 min-w-[12rem]"><span class="block font-semibold text-plum" data-i18n="opt.extraAdd"></span><span id="extra-note" class="block text-xs text-plum/60 mt-0.5"></span></span>
+              <div class="flex items-center gap-2">
+                <button type="button" class="qty-btn" id="x-minus" aria-label="−">−</button>
+                <span id="extra-n" class="min-w-[3.5rem] text-center font-semibold text-plum">0</span>
+                <button type="button" class="qty-btn" id="x-plus" aria-label="+">+</button>
+              </div>
+            </div>
           </fieldset>
 
           <div>
@@ -107,13 +110,13 @@
   <script src="assets/site.js"></script>
   <script>
     const product = productById(new URLSearchParams(location.search).get('id')) || PRODUCTS[0];
-    const state = { size: product.sizes ? availableSizes(product)[0].id : null, design: 'sakura', color: 'rosa-bebe', coins: 'mixto', custom: { usd: { q: 3, d: 3, n: 2 }, mxn: { p1: 2, p2: 2, p5: 2, p10: 2 } }, qty: 1, imageMode: 'product', extra: false };
+    const state = { size: product.sizes ? availableSizes(product)[0].id : null, design: 'sakura', color: 'rosa-bebe', coins: 'mixto', custom: { usd: { q: 3, d: 3, n: 2 }, mxn: { p1: 2, p2: 2, p5: 2, p10: 2 } }, qty: 1, imageMode: 'product', extra: 0 };
 
     if (product.coins) document.getElementById('coins-block').classList.remove('hidden');
     if (product.sizes) document.getElementById('size-block').classList.remove('hidden');
     if (product.extraFichas) document.getElementById('extra-block').classList.remove('hidden');
     const base = () => product.sizes ? product.sizes.find(s => s.id === state.size).price : product.price;
-    const unit = () => base() + (state.extra ? product.extraFichas : 0);
+    const unit = () => base() + (product.extraFichas ? state.extra * product.extraFichas : 0);
     document.querySelectorAll('#opts .step').forEach((el, i, all) => {
       // Number visible steps 1..n
       const visible = [...all].filter(s => !s.closest('.hidden'));
@@ -272,8 +275,18 @@
       document.getElementById('add-hint').classList.toggle('hidden', !product.soldOut && coinsValid());
     }
 
-    document.getElementById('extra').onchange = (e) => { state.extra = !!product.extraFichas && e.target.checked; update(); };
-    if (product.extraFichas) document.getElementById('extra-price').textContent = '+' + money(product.extraFichas);
+    // Extra tokens: packs of 100.
+    function renderExtra() {
+      if (!product.extraFichas) return;
+      document.getElementById('extra-n').textContent = state.extra ? '+' + state.extra * 100 : '0';
+      document.getElementById('extra-note').textContent = t('opt.extraNote', { price: money(product.extraFichas) });
+      document.getElementById('extra-box').classList.toggle('!border-rose', state.extra > 0);
+      document.getElementById('x-minus').disabled = state.extra === 0;
+      document.getElementById('x-plus').disabled = state.extra >= 99;
+    }
+    document.getElementById('x-minus').onclick = () => { state.extra = Math.max(0, state.extra - 1); renderExtra(); update(); };
+    document.getElementById('x-plus').onclick = () => { state.extra = Math.min(99, state.extra + 1); renderExtra(); update(); };
+    onLang(renderExtra);
 
     document.getElementById('q-minus').onclick = () => { state.qty = Math.max(1, state.qty - 1); update(); };
     document.getElementById('q-plus').onclick = () => { state.qty = Math.min(20, state.qty + 1); update(); };
@@ -284,7 +297,7 @@
       const notes = document.getElementById('notes').value.trim();
       const coins = product.coins ? { preset: state.coins, mix: { ...currentMix() } } : null;
       Cart.add({
-        key: [product.id, state.size || '', state.design, state.color, coins ? coins.preset + JSON.stringify(coins.mix) : '', state.extra ? 'extra' : '', notes].join('|'),
+        key: [product.id, state.size || '', state.design, state.color, coins ? coins.preset + JSON.stringify(coins.mix) : '', state.extra ? 'x' + state.extra : '', notes].join('|'),
         productId: product.id, qty: state.qty, size: state.size, design: state.design, color: state.color, coins, notes, extra: state.extra || undefined,
       });
       openCart();

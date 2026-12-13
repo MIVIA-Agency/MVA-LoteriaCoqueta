@@ -162,8 +162,8 @@ function parseLine(line) {
     else if (/\b7Q\b/.test(coinTxt)) { org = 'q8'; from = '7Q'; }
     else if (/\b8Q\b|solo quarters|quarters only/i.test(coinTxt)) org = 'q8';
   }
-  const extra = /fichas extra|extra tokens/i.test(coinTxt);
-  const item = { kind: (k ? k[1] : kindTxt.trim()) + (extra ? ' + 100 fichas extra' : ''), kindEn: (k ? k[2] : kindTxt.trim()) + (extra ? ' + 100 extra tokens' : ''), d: design, c: col ? col[0] : '', cEn: col ? col[1] : '', size, org, from };
+  const extra = Number((coinTxt.match(/\+(\d+) (?:fichas extra|extra tokens)/i) || [])[1] || 0);
+  const item = { kind: (k ? k[1] : kindTxt.trim()) + (extra ? ` + ${extra} fichas extra` : ''), kindEn: (k ? k[2] : kindTxt.trim()) + (extra ? ` + ${extra} extra tokens` : ''), d: design, c: col ? col[0] : '', cEn: col ? col[1] : '', size, org, from };
   return { qty, item, notes };
 }
 

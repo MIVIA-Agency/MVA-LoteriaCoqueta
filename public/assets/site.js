@@ -59,7 +59,7 @@ const I18N = {
 
     'opt.design': 'Diseño', 'opt.color': 'Color', 'opt.coins': 'Organizador de monedas',
     'opt.notes': 'Notas', 'opt.optional': '(opcional)',
-    'opt.extra': 'Fichas extra', 'opt.extraAdd': 'Agregar 100 fichas magnéticas extra', 'opt.extraNote': 'Para que alcancen para más jugadores.', 'opt.extraShort': '+100 fichas extra',
+    'opt.extra': 'Fichas extra', 'opt.extraAdd': 'Fichas magnéticas extra', 'opt.extraNote': 'En paquetes de 100, {price} cada uno. Para que alcancen para más jugadores.', 'opt.extraShort': '+{n} fichas extra',
     'opt.notesPh': 'Ej. es para regalo, fecha que lo necesitas, etc.',
     'opt.add': 'Agregar al pedido', 'opt.added': '¡Agregado a tu pedido! ✿',
     'opt.back': '← Todos los productos', 'opt.includes': 'Incluye',
@@ -158,7 +158,7 @@ const I18N = {
 
     'opt.design': 'Design', 'opt.color': 'Color', 'opt.coins': 'Coin organizer',
     'opt.notes': 'Notes', 'opt.optional': '(optional)',
-    'opt.extra': 'Extra tokens', 'opt.extraAdd': 'Add 100 extra magnetic tokens', 'opt.extraNote': 'So there are enough for more players.', 'opt.extraShort': '+100 extra tokens',
+    'opt.extra': 'Extra tokens', 'opt.extraAdd': 'Extra magnetic tokens', 'opt.extraNote': 'In packs of 100, {price} each. So there are enough for more players.', 'opt.extraShort': '+{n} extra tokens',
     'opt.notesPh': "E.g. it's a gift, the date you need it, etc.",
     'opt.add': 'Add to order', 'opt.added': 'Added to your order! ✿',
     'opt.back': '← All products', 'opt.includes': "What's included",
@@ -475,10 +475,13 @@ const Cart = {
   count() { return Cart.get().reduce((s, i) => s + i.qty, 0); },
 };
 
-// Price of one unit, taking the chosen size into account.
+// Extra 100-token packs on a fichero (old carts stored `true` for one pack).
+const extraPacks = (i) => (i.extra === true ? 1 : Math.max(0, Math.min(99, Math.floor(Number(i.extra) || 0))));
+
+// Price of one unit, taking the chosen size and extra tokens into account.
 function unitPrice(i) {
   const p = productById(i.productId);
-  const extra = i.extra && p.extraFichas ? p.extraFichas : 0;
+  const extra = p.extraFichas ? extraPacks(i) * p.extraFichas : 0;
   if (p.sizes) return (p.sizes.find((s) => s.id === i.size) || p.sizes[0]).price + extra;
   return p.price + extra;
 }
@@ -490,7 +493,7 @@ function itemSummary(i) {
   if (p.sizes) parts.push(`${t('opt.size')}: ${L((p.sizes.find((s) => s.id === i.size) || p.sizes[0]).name)}`);
   parts.push(`${t('opt.design')}: ${L(designById(i.design).name)}`, `${t('opt.color')}: ${L(colorById(i.color).name)}`);
   if (i.coins) parts.push(`${t('coins.label')}: ${coinsText(i.coins)}`);
-  if (i.extra && p.extraFichas) parts.push(t('opt.extraShort'));
+  if (p.extraFichas && extraPacks(i)) parts.push(t('opt.extraShort', { n: extraPacks(i) * 100 }));
   return parts.join(' · ');
 }
 
@@ -689,7 +692,7 @@ const needsShipping = () => {
   if (!items.length) return false;
   return HOLIDAY ? !items.some((i) => productById(i.productId).shipIncluded) : Cart.total() < FREE_SHIP_MIN;
 };
-const cartSignature = () => Cart.get().map((i) => `${i.productId}:${i.size || ''}:${i.extra ? 'x' : ''}:${i.qty}`).sort().join(',');
+const cartSignature = () => Cart.get().map((i) => `${i.productId}:${i.size || ''}:${extraPacks(i)}:${i.qty}`).sort().join(',');
 const SHIP_KEY = 'lc_ship_v1';
 const Ship = Object.assign({ address: {}, rates: null, service: null, sig: '' }, JSON.parse(sessionStorage.getItem(SHIP_KEY) || '{}'));
 const saveShip = () => sessionStorage.setItem(SHIP_KEY, JSON.stringify(Ship));
