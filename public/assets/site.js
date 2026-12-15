@@ -307,7 +307,7 @@ const PRODUCTS = [
     coins: true,
   },
   {
-    id: 'fichero', num: 1, group: 'sets', price: 39.99, shipIncluded: true, dims: { cyl: [114, 127], extra: 170 },
+    id: 'fichero', num: 1, group: 'sets', price: 39.99, shipIncluded: true, designs: ['sakura', 'mandala'], /* no Liso/Plain fichero (same as worker CATALOG) */ dims: { cyl: [114, 127], extra: 170 },
     card: { es: 'El Fichero', en: 'The Fichero' },
     name: { es: 'Fichero', en: 'Fichero (token canister)' },
     image: 'assets/fichero-sakura-mandala.jpg',
@@ -448,7 +448,7 @@ const CART_KEY = 'lc_cart_v2';
 const Cart = {
   get() {
     try {
-      const items = (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((i) => productById(i.productId) && !productById(i.productId).soldOut);
+      const items = (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((i) => { const p = productById(i.productId); return p && !p.soldOut && (!p.designs || p.designs.includes(i.design)); });
       // Carts saved while quarters-only was 6 or 7 columns, and pesos (paused for now).
       for (const i of items) { const p = i.coins && coinPreset(i.coins.preset); if (p?.mix) i.coins.mix = { ...p.mix }; }
       return items.filter((i) => !i.coins || (COIN_SETS[coinPreset(i.coins.preset).cur].available !== false && !coinPreset(i.coins.preset).hidden));

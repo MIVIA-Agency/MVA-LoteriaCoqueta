@@ -18,7 +18,7 @@ import { handleDashboard } from './dashboard.js';
 // grams / mm are the bare piece. TODO: replace with packed weights once the client weighs them.
 const CATALOG = {
   'kit-completo': { name: { es: 'Kit completo', en: 'Complete kit' }, cents: 6999, coins: true, freeShipping: true, soldOut: true }, // sold out for now (same as site.js)
-  'fichero': { name: { es: 'Fichero', en: 'Fichero (token canister)' }, cents: 3999, coins: true, freeShipping: true, extra: { cents: 999, grams: 150 } }, // extra = optional +100 tokens (same as site.js extraFichas; grams is an estimate)
+  'fichero': { name: { es: 'Fichero', en: 'Fichero (token canister)' }, cents: 3999, coins: true, freeShipping: true, designs: ['sakura', 'mandala'], extra: { cents: 999, grams: 150 } }, // extra = optional +100 tokens (same as site.js extraFichas; grams is an estimate)
   'caja-cartas': {
     name: { es: 'Caja para cartas', en: 'Card box' },
     sizes: {
@@ -114,6 +114,7 @@ function validateItem(raw, lang) {
   const qty = Number(raw.qty);
   if (!Number.isInteger(qty) || qty < 1 || qty > 20) fail('bad quantity');
   const d = DESIGNS[raw.design] || fail('bad design');
+  if (product.designs && !product.designs.includes(raw.design)) fail('design not offered for this product');
   const design = typeof d === 'string' ? d : d[lang];
   const color = COLORS[raw.color]?.[lang] || fail('bad color');
   const L = LABELS[lang];
