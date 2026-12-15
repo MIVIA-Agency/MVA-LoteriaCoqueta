@@ -63,28 +63,21 @@ async function normalize(env, s, localZips) {
   };
 }
 
-async function allState(env) {
-  const state = {};
+// One KV list per dashboard load (free plan: 1,000 lists a day). Keys: "s:<id>" = checkmarks in metadata,
+// "m:<id>" = an order typed in by hand (TikTok, Facebook, in person...). No automatic reloads in dashboard.html.
+async function loadKv(env) {
+  const state = {}, manualKeys = [];
   let cursor;
   do {
-    const r = await env.DASHBOARD.list({ prefix: 's:', cursor });
-    for (const k of r.keys) state[k.name.slice(2)] = k.metadata || {};
+    const r = await env.DASHBOARD.list({ cursor });
+    for (const k of r.keys) {
+      if (k.name.startsWith('s:')) state[k.name.slice(2)] = k.metadata || {};
+      else if (k.name.startsWith('m:')) manualKeys.push(k.name);
+    }
     cursor = r.list_complete ? undefined : r.cursor;
   } while (cursor);
-  return state;
-}
-
-// Orders typed in by hand (TikTok, Facebook, in person...): one KV value per order, key "m:<id>".
-async function manualOrders(env) {
-  const keys = [];
-  let cursor;
-  do {
-    const r = await env.DASHBOARD.list({ prefix: 'm:', cursor });
-    keys.push(...r.keys.map((k) => k.name));
-    cursor = r.list_complete ? undefined : r.cursor;
-  } while (cursor);
-  const vals = await Promise.all(keys.map((k) => env.DASHBOARD.get(k, 'json')));
-  return vals.filter(Boolean);
+  const manual = (await Promise.all(manualKeys.map((k) => env.DASHBOARD.get(k, 'json')))).filter(Boolean);
+  return { state, manual };
 }
 const str = (v, n) => String(v ?? '').slice(0, n);
 function cleanManual(o) {
@@ -108,7 +101,7 @@ export async function handleDashboard(request, env, localZips) {
   const path = new URL(request.url).pathname;
   try {
     if (path === '/api/dashboard/orders' && request.method === 'GET') {
-      const [sessions, state, manual] = await Promise.all([paidSessions(env), allState(env), manualOrders(env)]);
+      const [sessions, { state, manual }] = await Promise.all([paidSessions(env), loadKv(env)]);
       const orders = await Promise.all(sessions.map((s) => normalize(env, s, localZips)));
       return json({ orders, state, manual });
     }

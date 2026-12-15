@@ -529,7 +529,6 @@ document.getElementById('sort').addEventListener('change', (e) => { sortMode = e
 document.getElementById('refresh').onclick = () => { load().then(() => toast('Actualizado ✔')); };
 document.getElementById('logout').onclick = () => { localStorage.removeItem(KEY); showLogin(''); };
 const busy = () => document.getElementById('dlg').open || document.activeElement?.dataset?.k;
-window.addEventListener('focus', () => { if (!document.getElementById('app').hidden && !busy()) load(); });
 
 // One-time import of progress from the old local tracker (pedidos.html → "Exportar progreso").
 document.getElementById('importBtn').onclick = async () => {
@@ -559,7 +558,6 @@ document.getElementById('login').addEventListener('submit', (e) => {
   load();
 });
 if (localStorage.getItem(KEY)) { document.getElementById('app').hidden = false; load(); } else showLogin('');
-setInterval(() => { if (!document.getElementById('app').hidden && !busy() && !document.hidden) load(); }, 120000);
 </script>
 </body>
 </html>
