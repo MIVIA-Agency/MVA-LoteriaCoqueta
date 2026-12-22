@@ -117,7 +117,7 @@
 const PRODUCTS = [ // id, Spanish, English, price, has coin organizer
   ['fichero', 'Fichero', 'Fichero', 39.99, true],
   ['fichero-extra', 'Fichero + 100 fichas extra', 'Fichero + 100 extra tokens', 49.98, true],
-  ['fichas-extra', '100 fichas extra (solas)', '100 extra tokens (only)', 9.99, false],
+  ['fichas-extra', 'Fichas magnéticas (100)', 'Magnetic tokens (100)', 9.99, false],
   ['kit-completo', 'Kit completo', 'Complete kit', 69.99, true],
   ['caja-cartas', 'Caja para cartas chica', 'Small card box', 9.99, false],
   ['porta-bebida', 'Porta bebida', 'Can holder', 14.99, false],
@@ -127,7 +127,7 @@ const PRODUCTS = [ // id, Spanish, English, price, has coin organizer
   ['abre-latas', 'Llavero abre latas', 'Keychain can opener', 4.99, false],
 ];
 const prod = (id) => PRODUCTS.find((p) => p[0] === id) || [id, id, id, 0, false];
-const DESIGNS = [['Sakura','Sakura'], ['Mandala','Mandala'], ['Liso','Plain']];
+const DESIGNS = [['Sakura','Sakura'], ['Rosas','Roses'], ['Mandala','Mandala'], ['Azteca','Aztec'], ['Liso','Plain']];
 const COLORS = [ // [Spanish, English]
   ['Rosa bebé','Baby pink'], ['Morado','Purple'], ['Verde','Green'], ['Celeste turquesa','Turquoise'], ['Verde agua','Teal'],
   ['Rojo','Red'], ['Amarillo','Yellow'], ['Azul','Blue'],
@@ -141,13 +141,15 @@ const KINDS = [ // [match, Spanish, English]
   [/porta bebida|can holder/i, 'Porta bebida', 'Can holder'], [/snack/i, 'Contenedor para snacks', 'Snack container'],
   [/desinfectante|sanitizer/i, 'Porta desinfectante', 'Hand sanitizer holder'], [/colgador|purse hook/i, 'Colgador de bolsa', 'Purse hook'],
   [/abre latas|can opener/i, 'Llavero abre latas', 'Keychain can opener'],
+  [/fichas magn|magnetic tokens/i, 'Fichas magnéticas (100)', 'Magnetic tokens (100)'],
 ];
 function parseLine(line) {
   const qty = Number((line.match(/^(\d+)\s*×/) || [])[1] || 1);
   const head = line.replace(/^\d+\s*×\s*/, '');
   const kindTxt = head.split(/:| · /)[0];
   const k = KINDS.find(([re]) => re.test(kindTxt));
-  const design = (head.match(/\b(Sakura|Mandala|Liso|Plain)\b/) || [])[1] || '';
+  const dRaw = (head.match(/(?:Diseño|Design): (Sakura|Rosas|Roses|Mandala|Azteca|Aztec|Liso|Plain)\b/) || head.match(/\b(Sakura|Mandala|Liso|Plain)\b/) || [])[1] || '';
+  const design = (DESIGNS.find((d) => d[1] === dRaw && d[0] !== 'Liso') || [dRaw])[0]; // English names back to Spanish (Plain stays as is, like before)
   const col = [...COLORS].sort((a, b) => b[0].length - a[0].length).find(([es, en]) =>
     new RegExp(`(Color: |· )(${es}|${en})\\b`, 'i').test(head) || head.toLowerCase().includes(es.toLowerCase()));
   const size = (head.match(/(?:Tamaño|Size): ([^·]+)/) || [])[1]?.trim() || '';
@@ -174,7 +176,7 @@ const ORG = {
 };
 const ORG_SHORT = { mix:'Mixto 4/3/2', old:'Mixto viejo 3/3/2', q8:'8 quarters', peso:'Pesos 2/2/2/2' };
 const itemLine = (i, L) => {
-  const kind = L === 'en' ? i.kindEn : i.kind, color = L === 'en' ? (i.cEn || i.c) : i.c, design = L === 'en' && i.d === 'Liso' ? 'Plain' : i.d;
+  const kind = L === 'en' ? i.kindEn : i.kind, color = L === 'en' ? (i.cEn || i.c) : i.c, design = L === 'en' ? ((DESIGNS.find((d) => d[0] === i.d) || [, i.d])[1]) : i.d;
   const parts = [kind, i.size, design, color].filter(Boolean);
   return `• ${parts.join(' · ')}${i.org ? (L === 'en' ? ' · Coins: ' : ' · Monedas: ') + ORG[L][i.org] : ''}`;
 };

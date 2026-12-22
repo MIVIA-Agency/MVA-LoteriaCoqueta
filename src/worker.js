@@ -31,6 +31,7 @@ const CATALOG = {
   'porta-desinfectante': { name: { es: 'Porta desinfectante', en: 'Hand sanitizer holder' }, cents: 499, grams: 19, mm: [54, 52, 35] },
   'colgador-bolsa': { name: { es: 'Colgador de bolsa', en: 'Purse hook' }, cents: 499, grams: 18, mm: [90, 90, 40] }, // TODO: real size
   'abre-latas': { name: { es: 'Llavero abre latas', en: 'Keychain can opener' }, cents: 499, grams: 7, mm: [52, 52, 8] },
+  'fichas': { name: { es: 'Fichas magnéticas (100)', en: 'Magnetic tokens (100)' }, cents: 999, grams: 150, mm: [120, 90, 40], noDesign: true }, // loose 100-pack, color only; grams/mm are estimates (same as fichero extra)
 };
 
 // Packaging allowance until real packed weights exist: box + padding, plus 1 in of padding on every side.
@@ -39,7 +40,9 @@ const PADDING_MM = 25;
 
 const SERVICES = { usps_ground_advantage: 'USPS Ground Advantage', usps_priority: 'USPS Priority Mail' };
 
-const DESIGNS = { sakura: 'Sakura', mandala: 'Mandala', liso: { es: 'Liso', en: 'Plain' } }; // only designs that can be ordered today
+// Only designs that can be ordered today. Rosas (Jardín line) and Azteca (Raíces line) show as "coming soon" in site.js:
+// to launch one, add it here (rosas: { es: 'Rosas', en: 'Roses' }, azteca: { es: 'Azteca', en: 'Aztec' }), to fichero.designs, and set available: true in site.js.
+const DESIGNS = { sakura: 'Sakura', mandala: 'Mandala', liso: { es: 'Liso', en: 'Plain' } };
 const COLORS = {
   'rosa-bebe': { es: 'Rosa bebé', en: 'Baby pink' },
   'morado': { es: 'Morado', en: 'Purple' },
@@ -113,9 +116,12 @@ function validateItem(raw, lang) {
   if (product.soldOut) fail('product sold out');
   const qty = Number(raw.qty);
   if (!Number.isInteger(qty) || qty < 1 || qty > 20) fail('bad quantity');
-  const d = DESIGNS[raw.design] || fail('bad design');
-  if (product.designs && !product.designs.includes(raw.design)) fail('design not offered for this product');
-  const design = typeof d === 'string' ? d : d[lang];
+  let design = null;
+  if (!product.noDesign) {
+    const d = (Object.hasOwn(DESIGNS, raw.design) && DESIGNS[raw.design]) || fail('bad design');
+    if (product.designs && !product.designs.includes(raw.design)) fail('design not offered for this product');
+    design = typeof d === 'string' ? d : d[lang];
+  }
   const color = COLORS[raw.color]?.[lang] || fail('bad color');
   const L = LABELS[lang];
 
@@ -126,7 +132,8 @@ function validateItem(raw, lang) {
     ({ cents, grams, mm } = size);
     details.push(`${L.size}: ${size.name[lang]}`);
   }
-  details.push(`${L.design}: ${design}`, `${L.color}: ${color}`);
+  if (design) details.push(`${L.design}: ${design}`);
+  details.push(`${L.color}: ${color}`);
 
   if (product.coins) {
     const c = raw.coins;

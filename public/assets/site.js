@@ -88,7 +88,11 @@ const I18N = {
     'how.1t': 'Organizador de monedas', 'how.1b': 'Nuevo organizador con un lugar a la medida para cada moneda. Elige mixto (4 quarters, 3 dimes, 2 nickels), 8 quarters o pesos mexicanos (2 de $1, $2, $5 y $10).',
     'how.2t': 'Fichas magnéticas', 'how.2b': 'Debajo del organizador hay espacio para tus 100 fichas, listas para marcar tus cartas.',
     'how.3t': 'Palita magnética', 'how.3b': 'Sale de la base del bote y levanta las fichas de tu tabla en un solo movimiento.',
-    'designs.title': 'Diseños', 'designs.body': 'Elige Sakura o Mandala en relieve, o liso. Todos vienen en los 8 colores, y vienen más diseños en camino.',
+    'designs.title': 'Colecciones', 'designs.body': 'Dos líneas de diseños en relieve, todas en los 8 colores. ¿Prefieres algo sencillo? También hay liso.',
+    'line.jardin': 'Colección Jardín', 'line.jardinNote': 'Flores en relieve para la mesa más coqueta.',
+    'line.raices': 'Colección Raíces', 'line.raicesNote': 'Mandalas y patrones aztecas, con el alma de nuestra tradición.',
+    'line.soon': 'Pronto', 'line.plain': 'Liso: limpio y sencillo, sin diseño (piezas sueltas).',
+    'fichas.color': 'Las fichas vienen en el color que elijas.',
     'colors.title': 'Tu color favorito', 'colors.body': 'Todos los productos y diseños vienen en estos 8 colores.',
     'tt.title': 'Míranos en TikTok', 'tt.body': 'Lanzamientos, colores nuevos y diseños que vienen en camino.', 'tt.cta': 'Seguir en TikTok',
 
@@ -188,7 +192,11 @@ const I18N = {
     'how.1t': 'Coin organizer', 'how.1b': 'New organizer with a made-to-fit spot for every coin. Choose mixed (4 quarters, 3 dimes, 2 nickels), 8 quarters, or Mexican pesos (2 each of $1, $2, $5 and $10).',
     'how.2t': 'Magnetic tokens', 'how.2b': 'Under the organizer there’s room for your 100 tokens, ready to mark your cards.',
     'how.3t': 'Magnetic scoop', 'how.3b': 'It slides out of the base and picks every token off your board in one sweep.',
-    'designs.title': 'Designs', 'designs.body': 'Pick embossed Sakura or Mandala, or go plain. All come in the 8 colors, with more designs on the way.',
+    'designs.title': 'Collections', 'designs.body': 'Two lines of embossed designs, all in the 8 colors. Prefer something simple? Plain is an option too.',
+    'line.jardin': 'Jardín Collection', 'line.jardinNote': 'Embossed flowers for the cutest table.',
+    'line.raices': 'Raíces Collection', 'line.raicesNote': 'Mandalas and Aztec patterns, rooted in our tradition.',
+    'line.soon': 'Soon', 'line.plain': 'Plain: clean and simple, no design (individual pieces).',
+    'fichas.color': 'The tokens come in the color you choose.',
     'colors.title': 'Your favorite color', 'colors.body': 'Every product and design comes in these 8 colors.',
     'tt.title': 'Watch us on TikTok', 'tt.body': 'New drops, new colors and designs on the way.', 'tt.cta': 'Follow on TikTok',
 
@@ -255,9 +263,17 @@ const COLORS = [
   { id: 'azul', name: { es: 'Azul', en: 'Blue' }, hex: '#2F6FE0' },
 ];
 
+// Design lines: Jardín (floral) and Raíces (mandala / Aztec). Liso has no line.
+// To launch Rosas or Azteca: set available: true here AND add it to the worker's DESIGNS + CATALOG designs.
+const LINES = [
+  { id: 'jardin', image: 'assets/piezas/fichero/rosa-bebe.jpg' },
+  { id: 'raices', image: 'assets/fichero-sakura-mandala.jpg' },
+];
 const DESIGNS = [
-  { id: 'sakura', name: 'Sakura', note: { es: 'Flores de cerezo en relieve', en: 'Embossed cherry blossoms' }, available: true },
-  { id: 'mandala', name: 'Mandala', note: { es: 'Encaje y mandalas finos', en: 'Fine lace and mandalas' }, available: true },
+  { id: 'sakura', line: 'jardin', name: 'Sakura', note: { es: 'Flores de cerezo en relieve', en: 'Embossed cherry blossoms' }, available: true },
+  { id: 'rosas', line: 'jardin', name: { es: 'Rosas', en: 'Roses' }, note: { es: 'Rosas en relieve · Pronto', en: 'Embossed roses · Coming soon' }, available: false },
+  { id: 'mandala', line: 'raices', name: 'Mandala', note: { es: 'Encaje y mandalas finos', en: 'Fine lace and mandalas' }, available: true },
+  { id: 'azteca', line: 'raices', name: { es: 'Azteca', en: 'Aztec' }, note: { es: 'Patrón azteca en relieve · Pronto', en: 'Embossed Aztec pattern · Coming soon' }, available: false },
   { id: 'liso', name: { es: 'Liso', en: 'Plain' }, note: { es: 'Limpio y sencillo, sin diseño', en: 'Clean and simple, no design' }, available: true },
 ];
 
@@ -309,7 +325,7 @@ const PRODUCTS = [
     coins: true,
   },
   {
-    id: 'fichero', num: 1, group: 'sets', price: 39.99, shipIncluded: true, designs: ['sakura', 'mandala'], /* no Liso/Plain fichero (same as worker CATALOG) */ dims: { cyl: [114, 127], extra: 170 },
+    id: 'fichero', num: 1, group: 'sets', price: 39.99, shipIncluded: true, designs: ['sakura', 'rosas', 'mandala', 'azteca'], /* no Liso/Plain fichero (worker CATALOG: only the available ones) */ dims: { cyl: [114, 127], extra: 170 },
     card: { es: 'El Fichero', en: 'The Fichero' },
     name: { es: 'Fichero', en: 'Fichero (token canister)' },
     image: 'assets/fichero-sakura-mandala.jpg',
@@ -367,6 +383,15 @@ const PRODUCTS = [
     image: 'assets/piezas/abre-latas/rosa-bebe.jpg',
     short: { es: 'Llavero de flor para abrir tu lata sin lastimarte las uñas.', en: 'Flower keychain that opens your can without ruining your nails.' },
     description: { es: 'Llavero abre latas a juego: ábrete la soda sin lastimarte las uñas y tráelo siempre con tus llaves.', en: 'A matching keychain can opener: open your soda without ruining your nails and keep it on your keys.' },
+  },
+  {
+    // Loose pack of 100 tokens: color only, no design (worker CATALOG fichas: noDesign). Same price as the fichero add-on.
+    id: 'fichas', num: 9, group: 'pieces', price: 9.99, noDesign: true,
+    card: { es: 'Las Fichas', en: 'The Tokens' }, name: { es: 'Fichas magnéticas (100)', en: 'Magnetic tokens (100)' },
+    image: 'assets/fichas.svg',
+    short: { es: 'Paquete de 100 fichas magnéticas en tu color.', en: 'A pack of 100 magnetic tokens in your color.' },
+    description: { es: 'Paquete de 100 fichas magnéticas, para reponer las tuyas o para que alcancen para más jugadores. Funcionan con la palita magnética del fichero. Ojo: el bote fichero solo tiene espacio para 100 fichas.', en: 'A pack of 100 magnetic tokens, to replace yours or so there are enough for more players. They work with the fichero’s magnetic scoop. Heads up: the fichero canister only holds 100 tokens.' },
+    includes: { es: ['100 fichas magnéticas'], en: ['100 magnetic tokens'] },
   },
 ];
 
@@ -450,7 +475,7 @@ const CART_KEY = 'lc_cart_v2';
 const Cart = {
   get() {
     try {
-      const items = (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((i) => { const p = productById(i.productId); return p && !p.soldOut && (!p.designs || p.designs.includes(i.design)); });
+      const items = (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((i) => { const p = productById(i.productId); return p && !p.soldOut && (p.noDesign || ((!p.designs || p.designs.includes(i.design)) && !!designById(i.design)?.available)); });
       // Carts saved while quarters-only was 6 or 7 columns, and pesos (paused for now).
       for (const i of items) { const p = i.coins && coinPreset(i.coins.preset); if (p?.mix) i.coins.mix = { ...p.mix }; }
       return items.filter((i) => !i.coins || (COIN_SETS[coinPreset(i.coins.preset).cur].available !== false && !coinPreset(i.coins.preset).hidden));
@@ -493,7 +518,8 @@ function itemSummary(i) {
   const p = productById(i.productId);
   const parts = [];
   if (p.sizes) parts.push(`${t('opt.size')}: ${L((p.sizes.find((s) => s.id === i.size) || p.sizes[0]).name)}`);
-  parts.push(`${t('opt.design')}: ${L(designById(i.design).name)}`, `${t('opt.color')}: ${L(colorById(i.color).name)}`);
+  if (!p.noDesign) parts.push(`${t('opt.design')}: ${L(designById(i.design).name)}`);
+  parts.push(`${t('opt.color')}: ${L(colorById(i.color).name)}`);
   if (i.coins) parts.push(`${t('coins.label')}: ${coinsText(i.coins)}`);
   if (p.extraFichas && extraPacks(i)) parts.push(t('opt.extraShort', { n: extraPacks(i) * 100 }));
   return parts.join(' · ');

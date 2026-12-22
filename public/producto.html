@@ -24,7 +24,7 @@
           <p id="img-caption" class="loteria-title"></p>
         </div>
         <div id="thumbs" class="mt-4 grid grid-cols-5 gap-2"></div>
-        <p class="mt-3 text-xs text-plum/60" data-i18n="opt.colorNote"></p>
+        <p id="color-note" class="mt-3 text-xs text-plum/60" data-i18n="opt.colorNote"></p>
       </div>
 
       <!-- Details + options -->
@@ -43,7 +43,7 @@
             <div id="o-size" role="radiogroup" class="grid grid-cols-2 gap-3"></div>
           </fieldset>
 
-          <fieldset>
+          <fieldset id="design-block">
             <legend class="font-semibold text-plum mb-3"><span class="step"></span> <span data-i18n="opt.design"></span> <span id="v-design" class="font-normal text-plum/60"></span></legend>
             <div id="o-design" role="radiogroup" class="grid grid-cols-3 gap-3"></div>
           </fieldset>
@@ -116,6 +116,12 @@
     if (product.coins) document.getElementById('coins-block').classList.remove('hidden');
     if (product.sizes) document.getElementById('size-block').classList.remove('hidden');
     if (product.extraFichas) document.getElementById('extra-block').classList.remove('hidden');
+    if (product.noDesign) {
+      // Loose tokens: color only, no design, and no per-color photos yet.
+      document.getElementById('design-block').classList.add('hidden');
+      document.getElementById('color-note').setAttribute('data-i18n', 'fichas.color');
+      state.design = undefined;
+    }
     const base = () => product.sizes ? product.sizes.find(s => s.id === state.size).price : product.price;
     const unit = () => base() + (product.extraFichas ? state.extra * product.extraFichas : 0);
     document.querySelectorAll('#opts .step').forEach((el, i, all) => {
@@ -127,7 +133,7 @@
     // Pieces whose main photo is already one of the color photos only show the 8 color thumbnails.
     const colorThumbs = COLORS.map(c => ({ src: colorPhoto(product, c.id), mode: 'color', color: c.id }));
     const mainIsColor = colorThumbs.some(th => th.src === product.image);
-    const thumbs = mainIsColor ? colorThumbs : [{ src: product.image, mode: 'product' }, ...colorThumbs];
+    const thumbs = product.noDesign ? [] : mainIsColor ? colorThumbs : [{ src: product.image, mode: 'product' }, ...colorThumbs];
     if (mainIsColor) state.imageMode = 'color';
     const cur = () => coinPreset(state.coins).cur;
     const currentMix = () => coinPreset(state.coins).mix || state.custom[cur()];
@@ -137,7 +143,7 @@
     function bindRadios(groupId, key) {
       document.querySelectorAll(`#${groupId} [role=radio]`).forEach(b => b.addEventListener('click', () => {
         state[key] = b.dataset.val;
-        if (key === 'color') state.imageMode = 'color';
+        if (key === 'color' && !product.noDesign) state.imageMode = 'color';
         update();
       }));
     }
@@ -222,7 +228,7 @@
 
     function update() {
       const labels = {
-        design: L(designById(state.design).name),
+        design: state.design ? L(designById(state.design).name) : '',
         color: L(colorById(state.color).name),
         coins: (cur() === 'mxn' ? t('coins.pesos') + ' · ' : '') + t(coinPreset(state.coins).label),
       };
@@ -298,7 +304,7 @@
       const notes = document.getElementById('notes').value.trim();
       const coins = product.coins ? { preset: state.coins, mix: { ...currentMix() } } : null;
       Cart.add({
-        key: [product.id, state.size || '', state.design, state.color, coins ? coins.preset + JSON.stringify(coins.mix) : '', state.extra ? 'x' + state.extra : '', notes].join('|'),
+        key: [product.id, state.size || '', state.design || '', state.color, coins ? coins.preset + JSON.stringify(coins.mix) : '', state.extra ? 'x' + state.extra : '', notes].join('|'),
         productId: product.id, qty: state.qty, size: state.size, design: state.design, color: state.color, coins, notes, extra: state.extra || undefined,
       });
       openCart();
