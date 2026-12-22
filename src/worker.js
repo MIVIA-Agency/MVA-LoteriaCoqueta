@@ -96,8 +96,8 @@ const RUSH_PREP = {
 };
 
 const LABELS = {
-  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', extra: (n) => `+${n} fichas extra`, freeShipping: 'Envío gratis por temporada navideña', freeShipping2027: 'Envío gratis (pedido de $65 o más)', localRgv: 'Entrega local, más rápida (Peñitas a Mercedes)', prep: 'Tu pedido se prepara en 3–5 días hábiles y luego se envía.' },
-  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', extra: (n) => `+${n} extra tokens`, freeShipping: 'Free holiday shipping', freeShipping2027: 'Free shipping (order of $65+)', localRgv: 'Local delivery, faster (Peñitas to Mercedes)', prep: 'Your order is ready in 3–5 business days, then it ships.' },
+  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', extra: (n) => `+${n} fichas extra (no caben en el bote)`, freeShipping: 'Envío gratis por temporada navideña', freeShipping2027: 'Envío gratis (pedido de $65 o más)', localRgv: 'Entrega local, más rápida (Peñitas a Mercedes)', prep: 'Tu pedido se prepara en 3–5 días hábiles y luego se envía.' },
+  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', extra: (n) => `+${n} extra tokens (don't fit in the canister)`, freeShipping: 'Free holiday shipping', freeShipping2027: 'Free shipping (order of $65+)', localRgv: 'Local delivery, faster (Peñitas to Mercedes)', prep: 'Your order is ready in 3–5 business days, then it ships.' },
 };
 
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));

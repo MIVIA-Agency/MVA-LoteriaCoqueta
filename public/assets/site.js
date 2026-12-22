@@ -59,7 +59,8 @@ const I18N = {
 
     'opt.design': 'Diseño', 'opt.color': 'Color', 'opt.coins': 'Organizador de monedas',
     'opt.notes': 'Notas', 'opt.optional': '(opcional)',
-    'opt.extra': 'Fichas extra', 'opt.extraAdd': 'Fichas magnéticas extra', 'opt.extraNote': 'En paquetes de 100, {price} cada uno. Para que alcancen para más jugadores.', 'opt.extraShort': '+{n} fichas extra',
+    'opt.extra': 'Fichas extra', 'opt.extraAdd': 'Fichas magnéticas extra', 'opt.extraNote': 'En paquetes de 100, {price} cada uno. Para que alcancen para más jugadores.', 'opt.extraShort': '+{n} fichas extra (no caben en el bote)',
+    'opt.extraFit': '⚠ Ojo: el bote fichero solo tiene espacio para 100 fichas. Las fichas extra no caben adentro y te llegan aparte.',
     'opt.notesPh': 'Ej. es para regalo, fecha que lo necesitas, etc.',
     'opt.add': 'Agregar al pedido', 'opt.added': '¡Agregado a tu pedido! ✿',
     'opt.back': '← Todos los productos', 'opt.includes': 'Incluye',
@@ -158,7 +159,8 @@ const I18N = {
 
     'opt.design': 'Design', 'opt.color': 'Color', 'opt.coins': 'Coin organizer',
     'opt.notes': 'Notes', 'opt.optional': '(optional)',
-    'opt.extra': 'Extra tokens', 'opt.extraAdd': 'Extra magnetic tokens', 'opt.extraNote': 'In packs of 100, {price} each. So there are enough for more players.', 'opt.extraShort': '+{n} extra tokens',
+    'opt.extra': 'Extra tokens', 'opt.extraAdd': 'Extra magnetic tokens', 'opt.extraNote': 'In packs of 100, {price} each. So there are enough for more players.', 'opt.extraShort': "+{n} extra tokens (don't fit in the canister)",
+    'opt.extraFit': "⚠ Heads up: the fichero canister only holds 100 tokens. Extra tokens don't fit inside and come separately.",
     'opt.notesPh': "E.g. it's a gift, the date you need it, etc.",
     'opt.add': 'Add to order', 'opt.added': 'Added to your order! ✿',
     'opt.back': '← All products', 'opt.includes': "What's included",
