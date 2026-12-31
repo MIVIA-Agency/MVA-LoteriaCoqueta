@@ -117,12 +117,6 @@
     if (product.sizes) document.getElementById('size-block').classList.remove('hidden');
     if (product.extraFichas) document.getElementById('extra-block').classList.remove('hidden');
     if (product.photoDesigns) document.getElementById('color-note').classList.add('hidden'); // the photos already match the design
-    if (product.noDesign) {
-      // Loose tokens: color only, no design, and no per-color photos yet.
-      document.getElementById('design-block').classList.add('hidden');
-      document.getElementById('color-note').setAttribute('data-i18n', 'fichas.color');
-      state.design = undefined;
-    }
     const base = () => product.sizes ? product.sizes.find(s => s.id === state.size).price : product.price;
     const unit = () => base() + (product.extraFichas ? state.extra * product.extraFichas : 0);
     document.querySelectorAll('#opts .step').forEach((el, i, all) => {
@@ -132,11 +126,10 @@
     });
 
     // Pieces whose main photo is already one of the color photos only show the 8 color thumbnails.
-    // Products with photoDesigns (the fichero) swap the whole gallery to the chosen design.
+    // Products with photoDesigns (fichero, tokens) swap the whole gallery to the chosen design.
     const mainIsColor = COLORS.some(c => colorPhoto(product, c.id) === product.image);
     let thumbs = [];
     function buildThumbs() {
-      if (product.noDesign) return [];
       const colors = COLORS.map(c => ({ src: colorPhoto(product, c.id, state.design), mode: 'color', color: c.id }));
       const details = (product.photos || []).map(ph => ({ src: `${photoDir(product, state.design)}${ph.id}.jpg`, name: ph.name, mode: 'photo', photo: ph.id }));
       return [...(mainIsColor ? [] : [{ src: product.image, mode: 'product' }]), ...colors, ...details];
@@ -150,7 +143,7 @@
     function bindRadios(groupId, key) {
       document.querySelectorAll(`#${groupId} [role=radio]`).forEach(b => b.addEventListener('click', () => {
         state[key] = b.dataset.val;
-        if (key === 'color' && !product.noDesign) state.imageMode = 'color';
+        if (key === 'color') state.imageMode = 'color';
         if (key === 'design' && product.photoDesigns) renderThumbs(); // keeps the current view, in the new design
         update();
       }));
@@ -275,8 +268,7 @@
       const cap = document.getElementById('img-caption');
       if (state.imageMode === 'color') {
         img.src = colorPhoto(product, state.color, state.design);
-        img.alt = labels.color;
-        cap.textContent = labels.color;
+        img.alt = cap.textContent = labels.color;
       } else if (state.imageMode === 'photo') {
         const ph = thumbs.find(th => th.photo === state.photo);
         img.src = ph.src;

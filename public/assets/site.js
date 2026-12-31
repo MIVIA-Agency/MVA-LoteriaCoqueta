@@ -92,7 +92,6 @@ const I18N = {
     'line.jardin': 'Colección Jardín', 'line.jardinNote': 'Flores en relieve para la mesa más coqueta.',
     'line.raices': 'Colección Raíces', 'line.raicesNote': 'Mandalas y patrones aztecas, con el alma de nuestra tradición.',
     'line.soon': 'Pronto', 'line.plain': 'Liso: limpio y sencillo, sin diseño (piezas sueltas).',
-    'fichas.color': 'Las fichas vienen en el color que elijas.',
     'colors.title': 'Tu color favorito', 'colors.body': 'Todos los productos y diseños vienen en estos 8 colores.',
     'tt.title': 'Míranos en TikTok', 'tt.body': 'Lanzamientos, colores nuevos y diseños que vienen en camino.', 'tt.cta': 'Seguir en TikTok',
 
@@ -196,7 +195,6 @@ const I18N = {
     'line.jardin': 'Jardín Collection', 'line.jardinNote': 'Embossed flowers for the cutest table.',
     'line.raices': 'Raíces Collection', 'line.raicesNote': 'Mandalas and Aztec patterns, rooted in our tradition.',
     'line.soon': 'Soon', 'line.plain': 'Plain: clean and simple, no design (individual pieces).',
-    'fichas.color': 'The tokens come in the color you choose.',
     'colors.title': 'Your favorite color', 'colors.body': 'Every product and design comes in these 8 colors.',
     'tt.title': 'Watch us on TikTok', 'tt.body': 'New drops, new colors and designs on the way.', 'tt.cta': 'Follow on TikTok',
 
@@ -393,23 +391,25 @@ const PRODUCTS = [
     description: { es: 'Llavero abre latas a juego: ábrete la soda sin lastimarte las uñas y tráelo siempre con tus llaves.', en: 'A matching keychain can opener: open your soda without ruining your nails and keep it on your keys.' },
   },
   {
-    // Loose pack of 100 tokens: color only, no design (worker CATALOG fichas: noDesign). Same price as the fichero add-on.
-    id: 'fichas', num: 9, group: 'pieces', price: 9.99, noDesign: true,
+    // Loose pack of 100 tokens, same price as the fichero add-on. Photos per design and color.
+    id: 'fichas', num: 9, group: 'pieces', price: 9.99, designs: ['sakura', 'mandala'],
     card: { es: 'Las Fichas', en: 'The Tokens' }, name: { es: 'Fichas magnéticas (100)', en: 'Magnetic tokens (100)' },
-    image: 'assets/piezas/fichero/sakura/fichas.jpg',
-    short: { es: 'Paquete de 100 fichas magnéticas en tu color.', en: 'A pack of 100 magnetic tokens in your color.' },
+    image: 'assets/piezas/fichas/sakura/rosa-bebe.jpg',
+    photoDesigns: ['sakura', 'mandala'], // own photos per design: assets/piezas/fichas/<design>/<color id>.jpg
+    short: { es: 'Paquete de 100 fichas magnéticas en tu diseño y color.', en: 'A pack of 100 magnetic tokens in your design and color.' },
     description: { es: 'Paquete de 100 fichas magnéticas, para reponer las tuyas o para que alcancen para más jugadores. Funcionan con la palita magnética del fichero. Ojo: el bote fichero solo tiene espacio para 100 fichas.', en: 'A pack of 100 magnetic tokens, to replace yours or so there are enough for more players. They work with the fichero’s magnetic scoop. Heads up: the fichero canister only holds 100 tokens.' },
     includes: { es: ['100 fichas magnéticas'], en: ['100 magnetic tokens'] },
   },
 ];
 
 // Per-color photos of each piece (Sakura design), in assets/piezas/<product id>/<color id>.jpg.
-// The fichero has its own photos per design (photoDesigns), in assets/piezas/fichero/<design>/.
+// Products with photoDesigns have their own photos per design, in assets/piezas/<product id>/<design>/.
 // Products or colors without one fall back to the kit photo in that color.
 const ALL_COLORS = COLORS.map((c) => c.id);
 const COLOR_PHOTOS = {
   'fichero': ALL_COLORS, 'porta-bebida': ALL_COLORS, 'contenedor-snacks': ALL_COLORS, 'abre-latas': ALL_COLORS,
   'caja-cartas': ALL_COLORS, 'porta-desinfectante': ALL_COLORS, 'colgador-bolsa': ALL_COLORS.filter((c) => c !== 'verde'),
+  'fichas': ALL_COLORS,
 };
 const hasColorPhoto = (p, c) => !!COLOR_PHOTOS[p.id]?.includes(c);
 const photoDir = (p, d) => `assets/piezas/${p.id}/${p.photoDesigns ? (p.photoDesigns.includes(d) ? d : p.photoDesigns[0]) + '/' : ''}`;
@@ -485,7 +485,9 @@ const CART_KEY = 'lc_cart_v2';
 const Cart = {
   get() {
     try {
-      const items = (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((i) => { const p = productById(i.productId); return p && !p.soldOut && (p.noDesign || ((!p.designs || p.designs.includes(i.design)) && !!designById(i.design)?.available)); });
+      const items = (JSON.parse(localStorage.getItem(CART_KEY)) || [])
+        .map((i) => (i.productId === 'fichas' && !i.design ? { ...i, design: 'sakura' } : i)) // token packs saved before they had a design
+        .filter((i) => { const p = productById(i.productId); return p && !p.soldOut && (!p.designs || p.designs.includes(i.design)) && !!designById(i.design)?.available; });
       // Carts saved while quarters-only was 6 or 7 columns, and pesos (paused for now).
       for (const i of items) { const p = i.coins && coinPreset(i.coins.preset); if (p?.mix) i.coins.mix = { ...p.mix }; }
       return items.filter((i) => !i.coins || (COIN_SETS[coinPreset(i.coins.preset).cur].available !== false && !coinPreset(i.coins.preset).hidden));
@@ -528,7 +530,7 @@ function itemSummary(i) {
   const p = productById(i.productId);
   const parts = [];
   if (p.sizes) parts.push(`${t('opt.size')}: ${L((p.sizes.find((s) => s.id === i.size) || p.sizes[0]).name)}`);
-  if (!p.noDesign) parts.push(`${t('opt.design')}: ${L(designById(i.design).name)}`);
+  parts.push(`${t('opt.design')}: ${L(designById(i.design).name)}`);
   parts.push(`${t('opt.color')}: ${L(colorById(i.color).name)}`);
   if (i.coins) parts.push(`${t('coins.label')}: ${coinsText(i.coins)}`);
   if (p.extraFichas && extraPacks(i)) parts.push(t('opt.extraShort', { n: extraPacks(i) * 100 }));
