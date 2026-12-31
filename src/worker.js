@@ -17,20 +17,20 @@ import { handleDashboard } from './dashboard.js';
 
 // grams / mm are the bare piece. TODO: replace with packed weights once the client weighs them.
 const CATALOG = {
-  'kit-completo': { name: { es: 'Kit completo', en: 'Complete kit' }, cents: 6999, coins: true, freeShipping: true, soldOut: true }, // sold out for now (same as site.js)
+  'kit-completo': { name: { es: 'Kit completo', en: 'Complete kit' }, cents: 8999, coins: true, freeShipping: true, designs: ['sakura', 'mandala'] },
   'fichero': { name: { es: 'Fichero', en: 'Fichero (token canister)' }, cents: 3999, coins: true, freeShipping: true, designs: ['sakura', 'mandala'], extra: { cents: 999, grams: 150 } }, // extra = optional +100 tokens (same as site.js extraFichas; grams is an estimate)
   'caja-cartas': {
     name: { es: 'Caja para cartas', en: 'Card box' },
     sizes: {
-      chica: { name: { es: 'Chica', en: 'Small' }, cents: 999, grams: 164, mm: [150, 130, 65] },
+      chica: { name: { es: 'Chica', en: 'Small' }, cents: 1499, grams: 164, mm: [150, 130, 65] },
       // grande: { name: { es: 'Grande', en: 'Large' }, cents: 1499 },  // not available yet
     },
   },
-  'porta-bebida': { name: { es: 'Porta bebida', en: 'Can holder' }, cents: 1499, grams: 127, mm: [130, 80, 80] },
-  'contenedor-snacks': { name: { es: 'Contenedor para snacks', en: 'Snack container' }, cents: 599, grams: 67, mm: [89, 89, 63] },
-  'porta-desinfectante': { name: { es: 'Porta desinfectante', en: 'Hand sanitizer holder' }, cents: 499, grams: 19, mm: [54, 52, 35] },
-  'colgador-bolsa': { name: { es: 'Colgador de bolsa', en: 'Purse hook' }, cents: 499, grams: 18, mm: [90, 90, 40] }, // TODO: real size
-  'abre-latas': { name: { es: 'Llavero abre latas', en: 'Keychain can opener' }, cents: 499, grams: 7, mm: [52, 52, 8] },
+  'porta-bebida': { name: { es: 'Porta bebida', en: 'Can holder' }, cents: 1599, grams: 127, mm: [130, 80, 80] },
+  'contenedor-snacks': { name: { es: 'Contenedor para snacks', en: 'Snack container' }, cents: 699, grams: 67, mm: [89, 89, 63] },
+  'porta-desinfectante': { name: { es: 'Porta desinfectante', en: 'Hand sanitizer holder' }, cents: 599, grams: 19, mm: [54, 52, 35] },
+  'colgador-bolsa': { name: { es: 'Colgador de bolsa', en: 'Purse hook' }, cents: 599, grams: 18, mm: [90, 90, 40] }, // TODO: real size
+  'abre-latas': { name: { es: 'Llavero abre latas', en: 'Keychain can opener' }, cents: 599, grams: 7, mm: [52, 52, 8] },
   'fichas': { name: { es: 'Fichas magnéticas (100)', en: 'Magnetic tokens (100)' }, cents: 999, grams: 150, mm: [120, 90, 40], designs: ['sakura', 'mandala'], defaultDesign: 'sakura' }, // loose 100-pack; defaultDesign covers pages opened before it had a design choice; grams/mm are estimates (same as fichero extra)
 };
 

@@ -15,7 +15,7 @@ document.documentElement.lang = LANG;
 
 const I18N = {
   es: {
-    'announce': '🎄 Temporada navideña: envío gratis en ficheros hasta el 31 de dic.',
+    'announce': '🎄 Temporada navideña: envío gratis en kits y ficheros hasta el 31 de dic.',
     'nav.home': 'Inicio', 'nav.products': 'Productos', 'nav.contact': 'Contacto',
     'title.home': 'Lotería Coqueta | Ficheros y kits de lotería',
     'title.products': 'Productos | Lotería Coqueta',
@@ -118,7 +118,7 @@ const I18N = {
     'msg.subjOrder': 'Pedido de {name}', 'msg.subjMsg': 'Mensaje de {name}',
   },
   en: {
-    'announce': '🎄 Holiday season: free shipping on ficheros through Dec 31',
+    'announce': '🎄 Holiday season: free shipping on kits & ficheros through Dec 31',
     'nav.home': 'Home', 'nav.products': 'Shop', 'nav.contact': 'Contact',
     'title.home': 'Lotería Coqueta | Lotería ficheros and kits',
     'title.products': 'Shop | Lotería Coqueta',
@@ -307,7 +307,7 @@ const coinsText = (c) => {
 
 const PRODUCTS = [
   {
-    id: 'kit-completo', num: 2, group: 'sets', price: 69.99, shipIncluded: true, soldOut: true, // sold out for now (takes too long to make)
+    id: 'kit-completo', num: 2, group: 'sets', price: 89.99, shipIncluded: true, designs: ['sakura', 'rosas', 'mandala', 'azteca'], /* no Liso, same as the fichero */ // to pause it: soldOut: true here and in the worker CATALOG
     card: { es: 'El Kit Completo', en: 'The Complete Kit' },
     name: { es: 'Kit completo', en: 'Complete kit' },
     image: 'assets/kit-sakura-rosa.jpg',
@@ -345,9 +345,9 @@ const PRODUCTS = [
     extraFichas: 9.99, // optional add-on: +100 magnetic tokens (worker CATALOG fichero.extra)
   },
   {
-    id: 'caja-cartas', num: 3, group: 'pieces', price: 9.99,
+    id: 'caja-cartas', num: 3, group: 'pieces', price: 14.99,
     sizes: [
-      { id: 'chica', name: { es: 'Chica', en: 'Small' }, price: 9.99, dims: { box: [150, 130, 65] } },
+      { id: 'chica', name: { es: 'Chica', en: 'Small' }, price: 14.99, dims: { box: [150, 130, 65] } },
       { id: 'grande', name: { es: 'Grande', en: 'Large' }, price: 14.99, available: false },
     ],
     card: { es: 'La Caja', en: 'The Card Box' }, name: { es: 'Caja para cartas', en: 'Card box' },
@@ -356,35 +356,35 @@ const PRODUCTS = [
     description: { es: 'Caja con tapa para guardar tus tablas y tu baraja de lotería, con el diseño en relieve en la tapa y los costados. El tamaño grande viene pronto.', en: 'A lidded box for your lotería boards and deck, with the design embossed on the lid and sides. The large size is coming soon.' },
   },
   {
-    id: 'porta-bebida', num: 4, group: 'pieces', price: 14.99, dims: { cyl: [80, 130] },
+    id: 'porta-bebida', num: 4, group: 'pieces', price: 15.99, dims: { cyl: [80, 130] },
     card: { es: 'El Porta Bebida', en: 'The Can Holder' }, name: { es: 'Porta bebida', en: 'Can holder' },
     image: 'assets/piezas/porta-bebida/rosa-bebe.jpg',
     short: { es: 'Para tu lata de soda, con asa.', en: 'For your soda can, with a handle.' },
     description: { es: 'Porta bebida con asa para tu lata de soda, a juego con el resto de tu set.', en: 'A can holder with a handle for your soda, matching the rest of your set.' },
   },
   {
-    id: 'contenedor-snacks', num: 5, group: 'pieces', price: 5.99, dims: { cyl: [89, 63] },
+    id: 'contenedor-snacks', num: 5, group: 'pieces', price: 6.99, dims: { cyl: [89, 63] },
     card: { es: 'Las Botanas', en: 'The Snack Box' }, name: { es: 'Contenedor para snacks', en: 'Snack container' },
     image: 'assets/piezas/contenedor-snacks/rosa-bebe.jpg',
     short: { es: 'Contenedor redondo con tapa para tus botanas.', en: 'Round lidded container for your snacks.' },
     description: { es: 'Contenedor redondo con tapa para tener tus botanas a la mano mientras juegas. Úsalo con botanas en su bolsita o empaque, o ponle una bolsita o servilleta adentro.', en: 'A round lidded container to keep your snacks handy while you play. Use it with snacks in their bag or wrapper, or line it with a small bag or napkin.' },
   },
   {
-    id: 'porta-desinfectante', num: 6, group: 'pieces', price: 4.99, dims: { box: [54, 52, 35] },
+    id: 'porta-desinfectante', num: 6, group: 'pieces', price: 5.99, dims: { box: [54, 52, 35] },
     card: { es: 'El Desinfectante', en: 'The Sanitizer' }, name: { es: 'Porta desinfectante', en: 'Hand sanitizer holder' },
     image: 'assets/piezas/porta-desinfectante/rosa-bebe.jpg',
     short: { es: 'Contenedor chico para tu gel antibacterial.', en: 'Small holder for your hand sanitizer.' },
     description: { es: 'Contenedor chico para tener tu desinfectante de manos a la mano en la mesa.', en: 'A small holder to keep your hand sanitizer within reach at the table.' },
   },
   {
-    id: 'colgador-bolsa', num: 7, group: 'pieces', price: 4.99,
+    id: 'colgador-bolsa', num: 7, group: 'pieces', price: 5.99,
     card: { es: 'El Colgador', en: 'The Purse Hook' }, name: { es: 'Colgador de bolsa', en: 'Purse hook' },
     image: 'assets/piezas/colgador-bolsa/rosa-bebe.jpg',
     short: { es: 'Cuelga tu bolsa de la mesa mientras juegas.', en: 'Hang your purse off the table while you play.' },
     description: { es: 'Colgador para la orilla de la mesa: tu bolsa queda cerca y fuera del piso.', en: 'Hooks onto the table edge so your purse stays close and off the floor.' },
   },
   {
-    id: 'abre-latas', num: 8, group: 'pieces', price: 4.99, dims: { cyl: [52, 7.1] },
+    id: 'abre-latas', num: 8, group: 'pieces', price: 5.99, dims: { cyl: [52, 7.1] },
     card: { es: 'El Abre Latas', en: 'The Can Opener' }, name: { es: 'Llavero abre latas', en: 'Keychain can opener' },
     image: 'assets/piezas/abre-latas/rosa-bebe.jpg',
     short: { es: 'Llavero de flor para abrir tu lata sin lastimarte las uñas.', en: 'Flower keychain that opens your can without ruining your nails.' },
@@ -473,7 +473,7 @@ function dimsText(d) {
   }
   return `${d.box.join(' × ')} mm (${d.box.map(inch).join(' × ')} in)`;
 }
-PRODUCTS.sort((a, b) => (a.soldOut ? 1 : 0) - (b.soldOut ? 1 : 0)); // sold-out products go last (stable sort keeps the rest in order)
+PRODUCTS.sort((a, b) => (a.soldOut ? 1 : 0) - (b.soldOut ? 1 : 0) || a.num - b.num); // by card number, sold-out products last
 const productById = (id) => PRODUCTS.find((p) => p.id === id);
 const colorById = (id) => COLORS.find((c) => c.id === id);
 const designById = (id) => DESIGNS.find((d) => d.id === id);
