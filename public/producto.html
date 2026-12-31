@@ -116,6 +116,7 @@
     if (product.coins) document.getElementById('coins-block').classList.remove('hidden');
     if (product.sizes) document.getElementById('size-block').classList.remove('hidden');
     if (product.extraFichas) document.getElementById('extra-block').classList.remove('hidden');
+    if (product.photoDesigns) document.getElementById('color-note').classList.add('hidden'); // the photos already match the design
     if (product.noDesign) {
       // Loose tokens: color only, no design, and no per-color photos yet.
       document.getElementById('design-block').classList.add('hidden');
@@ -131,9 +132,15 @@
     });
 
     // Pieces whose main photo is already one of the color photos only show the 8 color thumbnails.
-    const colorThumbs = COLORS.map(c => ({ src: colorPhoto(product, c.id), mode: 'color', color: c.id }));
-    const mainIsColor = colorThumbs.some(th => th.src === product.image);
-    const thumbs = product.noDesign ? [] : mainIsColor ? colorThumbs : [{ src: product.image, mode: 'product' }, ...colorThumbs];
+    // Products with photoDesigns (the fichero) swap the whole gallery to the chosen design.
+    const mainIsColor = COLORS.some(c => colorPhoto(product, c.id) === product.image);
+    let thumbs = [];
+    function buildThumbs() {
+      if (product.noDesign) return [];
+      const colors = COLORS.map(c => ({ src: colorPhoto(product, c.id, state.design), mode: 'color', color: c.id }));
+      const details = (product.photos || []).map(ph => ({ src: `${photoDir(product, state.design)}${ph.id}.jpg`, name: ph.name, mode: 'photo', photo: ph.id }));
+      return [...(mainIsColor ? [] : [{ src: product.image, mode: 'product' }]), ...colors, ...details];
+    }
     if (mainIsColor) state.imageMode = 'color';
     const cur = () => coinPreset(state.coins).cur;
     const currentMix = () => coinPreset(state.coins).mix || state.custom[cur()];
@@ -144,6 +151,7 @@
       document.querySelectorAll(`#${groupId} [role=radio]`).forEach(b => b.addEventListener('click', () => {
         state[key] = b.dataset.val;
         if (key === 'color' && !product.noDesign) state.imageMode = 'color';
+        if (key === 'design' && product.photoDesigns) renderThumbs(); // keeps the current view, in the new design
         update();
       }));
     }
@@ -172,22 +180,28 @@
         </button>`).join('');
       document.getElementById('o-color').innerHTML = COLORS.map(c => `
         <button type="button" role="radio" class="swatch" data-val="${c.id}" style="background:${c.hex}" aria-label="${L(c.name)}" title="${L(c.name)}"></button>`).join('');
-      document.getElementById('thumbs').innerHTML = thumbs.map((th, i) => `
-        <button type="button" class="thumb aspect-square rounded-lg overflow-hidden border-2 border-transparent" data-i="${i}" aria-label="${th.color ? L(colorById(th.color).name) : L(product.name)}">
-          <img src="${th.src}" alt="" class="w-full h-full object-cover" loading="lazy">
-        </button>`).join('');
+      renderThumbs();
 
       if (product.sizes) bindRadios('o-size', 'size');
       bindRadios('o-design', 'design');
       bindRadios('o-color', 'color');
       if (product.coins) renderCoins();
+      update();
+    }
+
+    function renderThumbs() {
+      thumbs = buildThumbs();
+      document.getElementById('thumbs').innerHTML = thumbs.map((th, i) => `
+        <button type="button" class="thumb aspect-square rounded-lg overflow-hidden border-2 border-transparent" data-i="${i}" aria-label="${L(th.color ? colorById(th.color).name : th.name || product.name)}">
+          <img src="${th.src}" alt="" class="w-full h-full object-cover" loading="lazy">
+        </button>`).join('');
       document.querySelectorAll('.thumb').forEach(b => b.addEventListener('click', () => {
         const th = thumbs[b.dataset.i];
         state.imageMode = th.mode;
+        state.photo = th.photo;
         if (th.color) state.color = th.color;
         update();
       }));
-      update();
     }
 
     // Coin organizer: currency toggle, presets for that currency, and the custom column builder.
@@ -260,9 +274,13 @@
       const img = document.getElementById('main-img');
       const cap = document.getElementById('img-caption');
       if (state.imageMode === 'color') {
-        img.src = colorPhoto(product, state.color);
+        img.src = colorPhoto(product, state.color, state.design);
         img.alt = labels.color;
         cap.textContent = labels.color;
+      } else if (state.imageMode === 'photo') {
+        const ph = thumbs.find(th => th.photo === state.photo);
+        img.src = ph.src;
+        img.alt = cap.textContent = L(ph.name);
       } else {
         img.src = product.image;
         img.alt = L(product.name);
@@ -270,7 +288,7 @@
       }
       document.querySelectorAll('.thumb').forEach(b => {
         const th = thumbs[b.dataset.i];
-        b.classList.toggle('!border-rose', th.mode === state.imageMode && (th.mode === 'product' || th.color === state.color));
+        b.classList.toggle('!border-rose', th.mode === state.imageMode && (th.mode === 'product' || (th.mode === 'photo' ? th.photo === state.photo : th.color === state.color)));
       });
 
       // Add button

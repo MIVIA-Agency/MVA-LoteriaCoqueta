@@ -266,8 +266,8 @@ const COLORS = [
 // Design lines: Jardín (floral) and Raíces (mandala / Aztec). Liso has no line.
 // To launch Rosas or Azteca: set available: true here AND add it to the worker's DESIGNS + CATALOG designs.
 const LINES = [
-  { id: 'jardin', image: 'assets/piezas/fichero/rosa-bebe.jpg' },
-  { id: 'raices', image: 'assets/fichero-sakura-mandala.jpg' },
+  { id: 'jardin', image: 'assets/piezas/fichero/sakura/rosa-bebe.jpg' },
+  { id: 'raices', image: 'assets/piezas/fichero/mandala/morado.jpg' },
 ];
 const DESIGNS = [
   { id: 'sakura', line: 'jardin', name: 'Sakura', note: { es: 'Flores de cerezo en relieve', en: 'Embossed cherry blossoms' }, available: true },
@@ -328,7 +328,15 @@ const PRODUCTS = [
     id: 'fichero', num: 1, group: 'sets', price: 39.99, shipIncluded: true, designs: ['sakura', 'rosas', 'mandala', 'azteca'], /* no Liso/Plain fichero (worker CATALOG: only the available ones) */ dims: { cyl: [114, 127], extra: 170 },
     card: { es: 'El Fichero', en: 'The Fichero' },
     name: { es: 'Fichero', en: 'Fichero (token canister)' },
-    image: 'assets/fichero-sakura-mandala.jpg',
+    image: 'assets/piezas/fichero/sakura/rosa-bebe.jpg',
+    photoDesigns: ['sakura', 'mandala'], // own photos per design: assets/piezas/fichero/<design>/<color id or photo id>.jpg
+    photos: [ // detail photos, shown after the 8 colors
+      { id: 'bote', name: { es: 'El bote', en: 'The canister' } },
+      { id: 'en-mano', name: { es: 'El fichero en la mano', en: 'The fichero in hand' } },
+      { id: 'tapa', name: { es: 'La tapa', en: 'The lid' } },
+      { id: 'palita-fichas', name: { es: 'La palita y las fichas', en: 'The scoop and tokens' } },
+      { id: 'fichas', name: { es: 'Las fichas', en: 'The tokens' } },
+    ],
     short: { es: 'Bote, 100 fichas, palita magnética y organizador de monedas. Envío gratis por temporada navideña.', en: 'Canister, 100 tokens, magnetic scoop and coin organizer. Free holiday shipping.' },
     description: {
       es: 'El corazón de la lotería coqueta. Un bote cilíndrico con organizador de monedas arriba y espacio abajo para tus fichas magnéticas. La palita magnética sale de la base y levanta las fichas sin batallar.',
@@ -388,7 +396,7 @@ const PRODUCTS = [
     // Loose pack of 100 tokens: color only, no design (worker CATALOG fichas: noDesign). Same price as the fichero add-on.
     id: 'fichas', num: 9, group: 'pieces', price: 9.99, noDesign: true,
     card: { es: 'Las Fichas', en: 'The Tokens' }, name: { es: 'Fichas magnéticas (100)', en: 'Magnetic tokens (100)' },
-    image: 'assets/fichas.svg',
+    image: 'assets/piezas/fichero/sakura/fichas.jpg',
     short: { es: 'Paquete de 100 fichas magnéticas en tu color.', en: 'A pack of 100 magnetic tokens in your color.' },
     description: { es: 'Paquete de 100 fichas magnéticas, para reponer las tuyas o para que alcancen para más jugadores. Funcionan con la palita magnética del fichero. Ojo: el bote fichero solo tiene espacio para 100 fichas.', en: 'A pack of 100 magnetic tokens, to replace yours or so there are enough for more players. They work with the fichero’s magnetic scoop. Heads up: the fichero canister only holds 100 tokens.' },
     includes: { es: ['100 fichas magnéticas'], en: ['100 magnetic tokens'] },
@@ -396,6 +404,7 @@ const PRODUCTS = [
 ];
 
 // Per-color photos of each piece (Sakura design), in assets/piezas/<product id>/<color id>.jpg.
+// The fichero has its own photos per design (photoDesigns), in assets/piezas/fichero/<design>/.
 // Products or colors without one fall back to the kit photo in that color.
 const ALL_COLORS = COLORS.map((c) => c.id);
 const COLOR_PHOTOS = {
@@ -403,8 +412,9 @@ const COLOR_PHOTOS = {
   'caja-cartas': ALL_COLORS, 'porta-desinfectante': ALL_COLORS, 'colgador-bolsa': ALL_COLORS.filter((c) => c !== 'verde'),
 };
 const hasColorPhoto = (p, c) => !!COLOR_PHOTOS[p.id]?.includes(c);
-const colorPhoto = (p, c) => (hasColorPhoto(p, c) ? `assets/piezas/${p.id}/${c}.jpg` : `assets/colores/${c}.jpg`);
-const itemPhoto = (i) => { const p = productById(i.productId); return hasColorPhoto(p, i.color) ? colorPhoto(p, i.color) : p.image; };
+const photoDir = (p, d) => `assets/piezas/${p.id}/${p.photoDesigns ? (p.photoDesigns.includes(d) ? d : p.photoDesigns[0]) + '/' : ''}`;
+const colorPhoto = (p, c, d) => (hasColorPhoto(p, c) ? `${photoDir(p, d)}${c}.jpg` : `assets/colores/${c}.jpg`);
+const itemPhoto = (i) => { const p = productById(i.productId); return hasColorPhoto(p, i.color) ? colorPhoto(p, i.color, i.design) : p.image; };
 
 // Shipping promo. Through Dec 31 2026 (Texas time): any order with a kit or fichero ships free.
 // From Jan 1 2027: free shipping on orders of $65 or more. The worker applies the same rule.
