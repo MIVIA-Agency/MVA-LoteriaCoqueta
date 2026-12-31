@@ -10,6 +10,21 @@
   <link rel="stylesheet" href="assets/fonts.css">
   <link rel="stylesheet" href="assets/tailwind.css">
   <link rel="stylesheet" href="assets/styles.css">
+  <!-- Meta Pixel (not on dashboard.html: it shows customer data). autoConfig off = no automatic button/page tracking. -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('set', 'autoConfig', false, '1818988809399762');
+    fbq('init', '1818988809399762');
+    fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1818988809399762&ev=PageView&noscript=1"></noscript>
 </head>
 <body data-page="" data-title="thanks.title">
   <div id="site-header"></div>
@@ -47,6 +62,17 @@
     }
     // Only clear the cart when Stripe sent the customer here after paying.
     if (new URLSearchParams(location.search).get('session_id')) localStorage.removeItem(CART_KEY);
+    // Meta Purchase: only after our server confirms with Stripe that this session is paid, and once per session.
+    (async () => {
+      const id = new URLSearchParams(location.search).get('session_id');
+      const key = 'lc_purchase_' + id;
+      if (!id || localStorage.getItem(key)) return;
+      const res = await fetch('/api/purchase', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: id }) });
+      const order = await res.json();
+      if (!res.ok || !order.paid || localStorage.getItem(key)) return;
+      localStorage.setItem(key, '1');
+      trackPixel('Purchase', order.items, order.value, {}, { eventID: id });
+    })().catch((err) => console.warn('Purchase check failed:', err));
     onLang(() => (document.getElementById('thanks-wa').href = waLink(t('msg.hi'))));
   </script>
 </body>

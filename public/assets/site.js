@@ -549,6 +549,20 @@ function orderText() {
   return `${t('msg.order')}\n${lines.join('\n')}\n${t('msg.total')}: ${money(Cart.total())}${tbd ? ' ' + t('cart.tbd', { n: tbd }) : ''}`;
 }
 
+/* ---------- Meta Pixel events (base code is in each page's <head>) ---------- */
+// Only product ids, quantities and amounts: never send notes, names, emails, phones or addresses.
+function trackPixel(event, items, value, extra = {}, options) {
+  if (typeof fbq !== 'function') return;
+  fbq('track', event, {
+    content_type: 'product',
+    content_ids: [...new Set(items.map((i) => i.id))],
+    contents: items,
+    value: Math.round(value * 100) / 100,
+    currency: 'USD',
+    ...extra,
+  }, options);
+}
+
 /* ---------- Header / footer ---------- */
 const NAV = [
   { href: 'index.html', label: 'nav.home', key: 'inicio' },
@@ -840,6 +854,7 @@ async function startCheckout(btn, errorEl) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.url) throw new Error(data.error || res.status);
+    trackPixel('InitiateCheckout', items.map((i) => ({ id: i.productId, quantity: i.qty })), Cart.total(), { num_items: Cart.count() });
     location.href = data.url;
   } catch (err) {
     console.warn('Checkout unavailable:', err);

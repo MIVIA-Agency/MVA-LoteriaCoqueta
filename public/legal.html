@@ -9,6 +9,21 @@
   <link rel="stylesheet" href="assets/fonts.css">
   <link rel="stylesheet" href="assets/tailwind.css">
   <link rel="stylesheet" href="assets/styles.css">
+  <!-- Meta Pixel (not on dashboard.html: it shows customer data). autoConfig off = no automatic button/page tracking. -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('set', 'autoConfig', false, '1818988809399762');
+    fbq('init', '1818988809399762');
+    fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1818988809399762&ev=PageView&noscript=1"></noscript>
 </head>
 <body data-page="" data-title="legal.title">
   <div id="site-header"></div>
@@ -41,7 +56,7 @@
     Object.assign(I18N.es, {
       'legal.title': 'Legal | Lotería Coqueta',
       'legal.heading': 'Políticas de la tienda',
-      'legal.updated': 'Última actualización: 10 de diciembre de 2026',
+      'legal.updated': 'Última actualización: 31 de diciembre de 2026',
       'legal.privacyBody': `
         <p>En Lotería Coqueta («nosotros») cuidamos tu información. Esto es lo que recopilamos y para qué.</p>
         <h3>Qué información recopilamos</h3>
@@ -57,7 +72,8 @@
           <li>Calcular el costo de envío: tu dirección se envía a <b>Shippo</b> para obtener tarifas de USPS.</li>
           <li>Responder tus preguntas y atender cambios o problemas con tu pedido.</li>
         </ul>
-        <p>No usamos cookies de rastreo ni publicidad en este sitio, y <b>no vendemos ni rentamos tu información</b>. Solo la compartimos con los servicios necesarios para operar la tienda: Stripe (pagos), Shippo y USPS (envíos) y Cloudflare (alojamiento del sitio).</p>
+        <p><b>Publicidad y medición (Meta).</b> Usamos el Píxel de Meta, y podemos usar su API de Conversiones, para medir nuestros anuncios de Facebook e Instagram y mostrarlos a personas interesadas. Meta puede usar cookies y recibir datos como las páginas y productos que ves, lo que agregas al carrito, el monto de tu compra, tu dirección IP y datos de tu navegador. No incluimos tu nombre, correo, teléfono ni dirección en estos eventos. Puedes controlar tus anuncios en la configuración de tu cuenta de Facebook o Instagram, o bloquear las cookies en tu navegador.</p>
+        <p><b>No vendemos ni rentamos tu información por dinero.</b> Solo la compartimos con los servicios que usamos para operar y promocionar la tienda: Stripe (pagos), Shippo y USPS (envíos), Cloudflare (alojamiento del sitio) y Meta (publicidad y medición).</p>
         <h3>Tus opciones</h3>
         <p>Puedes pedirnos ver, corregir o borrar tu información en cualquier momento. Guardamos los registros de pedidos el tiempo que lo exijan las leyes fiscales. Este sitio no está dirigido a menores de 13 años.</p>
         <p>Contacto: ${contact}</p>`,
@@ -106,7 +122,7 @@
     Object.assign(I18N.en, {
       'legal.title': 'Legal | Lotería Coqueta',
       'legal.heading': 'Shop policies',
-      'legal.updated': 'Last updated: December 10, 2026',
+      'legal.updated': 'Last updated: December 31, 2026',
       'legal.privacyBody': `
         <p>At Lotería Coqueta ("we") we take care of your information. Here is what we collect and why.</p>
         <h3>What we collect</h3>
@@ -122,7 +138,8 @@
           <li>To calculate shipping: your address is sent to <b>Shippo</b> to get USPS rates.</li>
           <li>To answer your questions and handle changes or problems with your order.</li>
         </ul>
-        <p>We don't use tracking or advertising cookies on this site, and <b>we never sell or rent your information</b>. We only share it with the services needed to run the shop: Stripe (payments), Shippo and USPS (shipping) and Cloudflare (website hosting).</p>
+        <p><b>Advertising and measurement (Meta).</b> We use the Meta Pixel, and may use its Conversions API, to measure our Facebook and Instagram ads and show them to people who may be interested. Meta may use cookies and receive data such as the pages and products you view, what you add to your cart, your purchase amount, your IP address and browser information. We don't include your name, email, phone or address in these events. You can control your ads in your Facebook or Instagram account settings, or block cookies in your browser.</p>
+        <p><b>We don't sell or rent your information for money.</b> We only share it with the services we use to run and promote the shop: Stripe (payments), Shippo and USPS (shipping), Cloudflare (website hosting) and Meta (advertising and measurement).</p>
         <h3>Your choices</h3>
         <p>You can ask us to see, correct or delete your information at any time. We keep order records as long as tax laws require. This site is not directed to children under 13.</p>
         <p>Contact: ${contact}</p>`,

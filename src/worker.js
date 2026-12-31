@@ -2,9 +2,10 @@ import { handleDashboard } from './dashboard.js';
 
 /**
  * Lotería Coqueta: Cloudflare Worker.
- * Serves the static site from ./public and runs two endpoints:
+ * Serves the static site from ./public and runs these endpoints:
  *   POST /api/shipping-rates  USPS prices (via Shippo) for a cart + US address
  *   POST /api/checkout        creates the Stripe Checkout session
+ *   POST /api/purchase        confirms a session is paid, for the Meta Pixel Purchase event (gracias.html)
  *
  * Secrets (wrangler secret put <NAME>; locally in .dev.vars; never commit):
  *   STRIPE_SECRET_KEY   sk_test_... / sk_live_...
@@ -162,7 +163,7 @@ function validateItem(raw, lang) {
   const notes = String(raw.notes || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (notes) details.push(`${L.notes}: ${notes}`);
 
-  return { name: product.name[lang], cents, qty, grams, mm, description: details.join(' · '), freeShipping: !!product.freeShipping };
+  return { id: raw.productId, name: product.name[lang], cents, qty, grams, mm, description: details.join(' · '), freeShipping: !!product.freeShipping };
 }
 
 export function validateCart(body) {
@@ -278,6 +279,10 @@ export function buildCheckoutParams(cart, origin, shipping) {
     // Also on the payment itself, so the order details show on the payment page in the Stripe dashboard.
     p.set(`payment_intent_data[metadata][item_${i + 1}]`, `${it.qty} × ${it.name}: ${it.description}`.slice(0, 500));
   });
+  // Product ids for the Meta Purchase event, read back by /api/purchase.
+  const qtyById = {};
+  for (const it of items) qtyById[it.id] = (qtyById[it.id] || 0) + it.qty;
+  p.set('metadata[items]', Object.entries(qtyById).map(([id, qty]) => `${id}:${qty}`).join(','));
   p.set('payment_intent_data[description]', items.map((it) => `${it.qty}× ${it.name}`).join(', ').slice(0, 1000));
 
   p.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
@@ -338,9 +343,34 @@ async function handleCheckout(body, env, origin) {
   return json({ url: data.url });
 }
 
+const PURCHASE_MAX_AGE = 48 * 3600; // seconds; old thank-you links must not count as new sales
+
+/** Tells the thank-you page whether Stripe says the session is paid. Returns no customer data. */
+async function handlePurchase(body, env) {
+  const id = String(body?.sessionId ?? '');
+  if (!/^cs_(live|test)_\w{10,200}$/.test(id)) fail('bad session id');
+  const key = env.STRIPE_READ_KEY || env.STRIPE_SECRET_KEY; // the live secret key is restricted to creating sessions
+  if (!key) return json({ error: 'checkout not configured' }, 503);
+  const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${id}`, { headers: { Authorization: `Bearer ${key}` } });
+  if (res.status === 404) return json({ paid: false });
+  const s = await res.json();
+  if (!res.ok) {
+    console.error('Stripe error', s?.error?.message);
+    return json({ error: 'stripe error' }, 502);
+  }
+  if (s.payment_status !== 'paid' || Date.now() / 1000 - s.created > PURCHASE_MAX_AGE) return json({ paid: false });
+  // What was paid for the products: total minus shipping and tax (discounts are already taken off).
+  const cents = s.amount_total - (s.total_details?.amount_shipping || 0) - (s.total_details?.amount_tax || 0);
+  const items = (s.metadata?.items || '').split(',').filter(Boolean).map((x) => {
+    const [pid, qty] = x.split(':');
+    return { id: pid, quantity: Number(qty) };
+  });
+  return json({ paid: true, value: cents / 100, items });
+}
+
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
 
-const ROUTES = { '/api/checkout': handleCheckout, '/api/shipping-rates': handleRates };
+const ROUTES = { '/api/checkout': handleCheckout, '/api/shipping-rates': handleRates, '/api/purchase': handlePurchase };
 
 export default {
   async fetch(request, env) {
