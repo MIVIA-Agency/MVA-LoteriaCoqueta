@@ -90,7 +90,7 @@ const LOCAL_ZIPS = new Set([
   '78579', // Progreso
 ]);
 
-const HOLIDAY_ENDS = Date.parse('2027-01-01T06:00:00Z');
+const PROMO_ENDS = Date.parse('2027-01-11T06:00:00Z'); // New Year free shipping, end of Jan 10 2027 Central Time (same as site.js)
 const FREE_SHIP_MIN_CENTS = 6500;
 // High-demand Christmas note shown on the Stripe pay button, until the end of Dec 25 2026 (same as site.js RUSH).
 const RUSH_ENDS = Date.parse('2026-12-26T06:00:00Z');
@@ -100,8 +100,8 @@ const RUSH_PREP = {
 };
 
 const LABELS = {
-  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', extra: (n) => `+${n} fichas extra (no caben en el bote)`, freeShipping: 'Envío gratis por temporada navideña', freeShipping2027: 'Envío gratis (pedido de $65 o más)', localRgv: 'Entrega local, más rápida (Peñitas a Mercedes)', prep: 'Tu pedido se prepara en 3–5 días hábiles y luego se envía.' },
-  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', extra: (n) => `+${n} extra tokens (don't fit in the canister)`, freeShipping: 'Free holiday shipping', freeShipping2027: 'Free shipping (order of $65+)', localRgv: 'Local delivery, faster (Peñitas to Mercedes)', prep: 'Your order is ready in 3–5 business days, then it ships.' },
+  es: { size: 'Tamaño', design: 'Diseño', color: 'Color', coins: 'Monedas', notes: 'Notas', extra: (n) => `+${n} fichas extra (no caben en el bote)`, freeShipping: 'Envío gratis por Año Nuevo', freeShippingMin: 'Envío gratis (pedido de $65 o más)', localRgv: 'Entrega local, más rápida (Peñitas a Mercedes)', prep: 'Tu pedido se prepara en 3–5 días hábiles y luego se envía.' },
+  en: { size: 'Size', design: 'Design', color: 'Color', coins: 'Coins', notes: 'Notes', extra: (n) => `+${n} extra tokens (don't fit in the canister)`, freeShipping: 'Free New Year shipping', freeShippingMin: 'Free shipping (order of $65+)', localRgv: 'Local delivery, faster (Peñitas to Mercedes)', prep: 'Your order is ready in 3–5 business days, then it ships.' },
 };
 
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
@@ -171,10 +171,10 @@ export function validateCart(body) {
   const rawItems = Array.isArray(body?.items) ? body.items : fail('no items');
   if (!rawItems.length || rawItems.length > 30) fail('bad item count');
   const items = rawItems.map((i) => validateItem(i, lang));
-  // Through Dec 31 2026 (Texas time) a kit or fichero makes the whole order ship free;
-  // from Jan 1 2027 orders of $65 or more ship free. The site shows the same rule.
+  // Through Jan 10 2027 (Central Time) a kit or fichero makes the whole order ship free;
+  // from Jan 11 2027 orders of $65 or more ship free. The site shows the same rule.
   const subtotal = items.reduce((s, i) => s + i.cents * i.qty, 0);
-  const needsShipping = Date.now() < HOLIDAY_ENDS ? !items.some((i) => i.freeShipping) : subtotal < FREE_SHIP_MIN_CENTS;
+  const needsShipping = Date.now() < PROMO_ENDS ? !items.some((i) => i.freeShipping) : subtotal < FREE_SHIP_MIN_CENTS;
   return { lang, items, needsShipping };
 }
 
@@ -303,7 +303,7 @@ export function buildCheckoutParams(cart, origin, shipping) {
   } else {
     p.set('shipping_address_collection[allowed_countries][0]', 'US');
     p.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', '0');
-    p.set('shipping_options[0][shipping_rate_data][display_name]', Date.now() < HOLIDAY_ENDS ? L.freeShipping : L.freeShipping2027);
+    p.set('shipping_options[0][shipping_rate_data][display_name]', Date.now() < PROMO_ENDS ? L.freeShipping : L.freeShippingMin);
   }
   return p;
 }

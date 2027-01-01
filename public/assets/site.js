@@ -9,20 +9,25 @@ const CONFIG = {
 };
 
 /* ---------- Language ---------- */
-// No saved choice yet: English browsers open in English, everyone else in Spanish.
-let LANG = localStorage.getItem('lc_lang') || (/^en\b/i.test(navigator.language || '') ? 'en' : 'es');
+// 1) ?lang=es / ?lang=en in the link (remembered for the next pages), 2) the saved choice,
+// 3) English browsers open in English, everyone else in Spanish.
+// On reload or back, the saved choice goes first so the ES/EN button isn't undone by the link.
+const urlLang = (new URLSearchParams(location.search).get('lang') || '').toLowerCase().match(/^(es|en)\b/)?.[1];
+const openedLink = !['reload', 'back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type);
+if (urlLang && openedLink) localStorage.setItem('lc_lang', urlLang);
+let LANG = localStorage.getItem('lc_lang') || urlLang || (/^en\b/i.test(navigator.language || '') ? 'en' : 'es');
 document.documentElement.lang = LANG;
 
 const I18N = {
   es: {
-    'announce': '🎄 Temporada navideña: envío gratis en kits y ficheros hasta el 31 de dic.',
+    'announce': '🎉 Oferta de Año Nuevo: envío gratis en kits y ficheros hasta el 10 de enero',
     'nav.home': 'Inicio', 'nav.products': 'Productos', 'nav.contact': 'Contacto',
     'title.home': 'Lotería Coqueta | Ficheros y kits de lotería',
     'title.products': 'Productos | Lotería Coqueta',
     'title.contact': 'Contacto | Lotería Coqueta',
 
     'price.tbd': 'Precio por confirmar',
-    'ship.included': 'Envío gratis hasta el 31 de dic. 🎄',
+    'ship.included': 'Envío gratis hasta el 10 de enero 🎉',
     'ship.tbd': 'Más envío',
     'ship.toFree': 'Agrega {n} más y tu envío es gratis.',
     'price.from': 'Desde',
@@ -31,7 +36,7 @@ const I18N = {
     'cart.title': 'Tu pedido', 'cart.emptyTitle': 'Tu pedido está vacío',
     'cart.emptyBody': 'Elige un producto y personalízalo a tu gusto.',
     'cart.browse': 'Ver productos', 'cart.total': 'Total estimado',
-    'cart.note': 'Hasta el 31 de diciembre, si tu pedido incluye un kit completo o un fichero, todo tu pedido se envía gratis. Las piezas sueltas solas pagan envío. De Peñitas a Mercedes te lo llevamos nosotros, más rápido.',
+    'cart.note': 'Oferta de Año Nuevo: hasta el 10 de enero de 2027, si tu pedido incluye un kit completo o un fichero, todo tu pedido se envía gratis. Las piezas sueltas solas pagan envío. De Peñitas a Mercedes te lo llevamos nosotros, más rápido.',
     'ship.prep': '⏱ Se prepara en 3–5 días hábiles, luego se envía.',
     'cart.view': 'Ver pedido',
     'cart.subtotal': 'Subtotal', 'cart.shipping': 'Envío',
@@ -39,7 +44,7 @@ const I18N = {
     'ship.name': 'Nombre completo', 'ship.street1': 'Dirección', 'ship.street2': 'Apto, unidad (opcional)',
     'ship.city': 'Ciudad', 'ship.state': 'Estado', 'ship.zip': 'Código postal',
     'ship.calc': 'Calcular envío', 'ship.calcing': 'Calculando…', 'ship.choose': 'Elige tu envío:',
-    'ship.days': 'aprox. {n} días', 'ship.free': '🎄 Envío gratis por temporada navideña: tu pedido incluye un kit o fichero.',
+    'ship.days': 'aprox. {n} días', 'ship.free': '🎉 Envío gratis por Año Nuevo: tu pedido incluye un kit o fichero.',
     'ship.freeShort': 'Gratis', 'ship.pending': 'Por calcular',
     'ship.needRate': 'Calcula y elige tu envío para continuar.',
     'ship.badAddress': 'No encontramos esa dirección. Revísala e intenta de nuevo.',
@@ -79,7 +84,7 @@ const I18N = {
     'hero.t1': 'La lotería de siempre,', 'hero.t2': 'bien coqueta.',
     'hero.body': 'Ficheros con organizador de monedas, fichas magnéticas y kits completos a juego. Elige tu diseño, tu color y cómo guardas tus monedas.',
     'hero.cta': 'Ver productos', 'hero.how': 'Cómo funciona', 'hero.colors': '8 colores disponibles',
-    'hero.cardPrice': '$39.99 USD · envío gratis 🎄', 'stock.out': 'Agotado', 'stock.outNote': 'El kit completo está agotado por ahora. Puedes armar tu set con el fichero y las piezas sueltas.',
+    'hero.cardPrice': '$39.99 USD · envío gratis 🎉', 'stock.out': 'Agotado', 'stock.outNote': 'El kit completo está agotado por ahora. Puedes armar tu set con el fichero y las piezas sueltas.',
     'hero.rgv': '🚗 Entrega local más rápida de Peñitas a Mercedes (McAllen, Edinburg, Weslaco y más)',
     'home.kicker': '¡Corre y se va!', 'home.products': 'Nuestros productos', 'home.all': 'Ver todos los productos',
     'home.piecesTitle': 'También por pieza', 'home.piecesBody': 'Cada pieza del kit se vende por separado.',
@@ -118,14 +123,14 @@ const I18N = {
     'msg.subjOrder': 'Pedido de {name}', 'msg.subjMsg': 'Mensaje de {name}',
   },
   en: {
-    'announce': '🎄 Holiday season: free shipping on kits & ficheros through Dec 31',
+    'announce': '🎉 New Year offer: free shipping on kits & ficheros through January 10',
     'nav.home': 'Home', 'nav.products': 'Shop', 'nav.contact': 'Contact',
     'title.home': 'Lotería Coqueta | Lotería ficheros and kits',
     'title.products': 'Shop | Lotería Coqueta',
     'title.contact': 'Contact | Lotería Coqueta',
 
     'price.tbd': 'Price coming soon',
-    'ship.included': 'Free shipping through Dec 31 🎄',
+    'ship.included': 'Free shipping through January 10 🎉',
     'ship.tbd': 'Plus shipping',
     'ship.toFree': 'Add {n} more and shipping is free.',
     'price.from': 'From',
@@ -134,7 +139,7 @@ const I18N = {
     'cart.title': 'Your order', 'cart.emptyTitle': 'Your order is empty',
     'cart.emptyBody': 'Pick a product and make it yours.',
     'cart.browse': 'Shop products', 'cart.total': 'Estimated total',
-    'cart.note': 'Through December 31, if your order includes a complete kit or a fichero, your whole order ships free. Loose pieces on their own pay shipping. From Peñitas to Mercedes we deliver it ourselves, faster.',
+    'cart.note': 'New Year offer: through January 10, 2027, if your order includes a complete kit or a fichero, your whole order ships free. Loose pieces on their own pay shipping. From Peñitas to Mercedes we deliver it ourselves, faster.',
     'ship.prep': '⏱ Ready in 3–5 business days, then it ships.',
     'cart.view': 'View order',
     'cart.subtotal': 'Subtotal', 'cart.shipping': 'Shipping',
@@ -142,7 +147,7 @@ const I18N = {
     'ship.name': 'Full name', 'ship.street1': 'Street address', 'ship.street2': 'Apt, unit (optional)',
     'ship.city': 'City', 'ship.state': 'State', 'ship.zip': 'ZIP code',
     'ship.calc': 'Get shipping price', 'ship.calcing': 'Checking…', 'ship.choose': 'Choose shipping:',
-    'ship.days': 'about {n} days', 'ship.free': '🎄 Free holiday shipping: your order includes a kit or fichero.',
+    'ship.days': 'about {n} days', 'ship.free': '🎉 Free New Year shipping: your order includes a kit or fichero.',
     'ship.freeShort': 'Free', 'ship.pending': 'Not calculated yet',
     'ship.needRate': 'Get and choose a shipping option to continue.',
     'ship.badAddress': "We couldn't find that address. Please check it and try again.",
@@ -183,7 +188,7 @@ const I18N = {
     'hero.t1': 'The lotería you love,', 'hero.t2': 'made coqueta.',
     'hero.body': 'Token canisters with coin organizers, magnetic tokens and full matching kits. Choose your design, your color and how you store your coins.',
     'hero.cta': 'Shop now', 'hero.how': 'How it works', 'hero.colors': '8 colors available',
-    'hero.cardPrice': '$39.99 USD · free shipping 🎄', 'stock.out': 'Sold out', 'stock.outNote': 'The complete kit is sold out for now. You can build your set with the fichero and the loose pieces.',
+    'hero.cardPrice': '$39.99 USD · free shipping 🎉', 'stock.out': 'Sold out', 'stock.outNote': 'The complete kit is sold out for now. You can build your set with the fichero and the loose pieces.',
     'home.kicker': '¡Corre y se va!', 'home.products': 'Our products', 'home.all': 'See all products',
     'home.piecesTitle': 'Also sold by the piece', 'home.piecesBody': 'Every piece in the kit is sold separately.',
     'how.title': 'How the fichero works',
@@ -311,7 +316,7 @@ const PRODUCTS = [
     card: { es: 'El Kit Completo', en: 'The Complete Kit' },
     name: { es: 'Kit completo', en: 'Complete kit' },
     image: 'assets/kit-sakura-rosa.jpg',
-    short: { es: 'Las 7 piezas a juego para tu noche de lotería. Envío gratis por temporada navideña.', en: 'All 7 matching pieces for lotería night. Free holiday shipping.' },
+    short: { es: 'Las 7 piezas a juego para tu noche de lotería. Envío gratis por Año Nuevo.', en: 'All 7 matching pieces for lotería night. Free New Year shipping.' },
     description: {
       es: 'Todo lo que necesitas para jugar con estilo, en un solo diseño y color: el fichero completo más las piezas a juego para tus cartas, tu bebida, tus botanas y tu bolsa.',
       en: 'Everything you need to play in style, in one design and color: the full fichero plus matching pieces for your cards, your drink, your snacks and your purse.',
@@ -335,7 +340,7 @@ const PRODUCTS = [
       { id: 'palita-fichas', name: { es: 'La palita y las fichas', en: 'The scoop and tokens' } },
       { id: 'fichas', name: { es: 'Las fichas', en: 'The tokens' } },
     ],
-    short: { es: 'Bote, 100 fichas, palita magnética y organizador de monedas. Envío gratis por temporada navideña.', en: 'Canister, 100 tokens, magnetic scoop and coin organizer. Free holiday shipping.' },
+    short: { es: 'Bote, 100 fichas, palita magnética y organizador de monedas. Envío gratis por Año Nuevo.', en: 'Canister, 100 tokens, magnetic scoop and coin organizer. Free New Year shipping.' },
     description: {
       es: 'El corazón de la lotería coqueta. Un bote cilíndrico con organizador de monedas arriba y espacio abajo para tus fichas magnéticas. La palita magnética sale de la base y levanta las fichas sin batallar.',
       en: 'The heart of lotería coqueta. A canister with a coin organizer on top and room below for your magnetic tokens. The magnetic scoop slides out of the base and picks up tokens with no fuss.',
@@ -416,12 +421,16 @@ const photoDir = (p, d) => `assets/piezas/${p.id}/${p.photoDesigns ? (p.photoDes
 const colorPhoto = (p, c, d) => (hasColorPhoto(p, c) ? `${photoDir(p, d)}${c}.jpg` : `assets/colores/${c}.jpg`);
 const itemPhoto = (i) => { const p = productById(i.productId); return hasColorPhoto(p, i.color) ? colorPhoto(p, i.color, i.design) : p.image; };
 
-// Shipping promo. Through Dec 31 2026 (Texas time): any order with a kit or fichero ships free.
-// From Jan 1 2027: free shipping on orders of $65 or more. The worker applies the same rule.
-const HOLIDAY_ENDS = Date.parse('2027-01-01T06:00:00Z');
+// New Year shipping promo. Through Jan 10 2027 (Central Time): any order with a kit or fichero ships free.
+// From Jan 11 2027: free shipping on orders of $65 or more. The worker applies the same rule.
+const PROMO_ENDS = Date.parse('2027-01-11T06:00:00Z'); // same date in src/worker.js
 const FREE_SHIP_MIN = 65;
-const HOLIDAY = Date.now() < HOLIDAY_ENDS;
-if (!HOLIDAY) {
+const PROMO = Date.now() < PROMO_ENDS;
+if (PROMO) { // a page left open when the promo ends reloads itself with the normal messages
+  const check = () => Date.now() >= PROMO_ENDS && location.reload();
+  setTimeout(check, PROMO_ENDS - Date.now() + 1000);
+  document.addEventListener('visibilitychange', check);
+} else {
   Object.assign(I18N.es, {
     'announce': 'Envío gratis en pedidos de $65 o más · Enviamos a todo EE. UU.',
     'ship.included': 'Envío gratis', 'ship.tbd': 'Envío gratis en pedidos de $65 o más',
@@ -447,11 +456,11 @@ if (!HOLIDAY) {
 const RUSH = Date.now() < Date.parse('2026-12-26T06:00:00Z');
 if (RUSH) {
   Object.assign(I18N.es, {
-    'announce': '🎄 Por alta demanda, ya no garantizamos entrega antes de Navidad en pedidos nuevos (en el Valle es más probable) · Cerrado el 25 de dic. · Envío gratis en ficheros hasta el 31 de dic.',
+    'announce': '🎄 Por alta demanda, ya no garantizamos entrega antes de Navidad en pedidos nuevos (en el Valle es más probable) · Cerrado el 25 de dic.',
     'ship.prep': '⏱ Por alta demanda, tu pedido puede tardar más de lo normal y no garantizamos que llegue antes de Navidad. De Peñitas a Mercedes es más probable porque lo entregamos nosotros. Cerrado el 25 de dic.',
   });
   Object.assign(I18N.en, {
-    'announce': '🎄 Due to high demand, new orders are no longer guaranteed to arrive by Christmas (more likely in the Valley) · Closed Dec 25 · Free shipping on ficheros through Dec 31',
+    'announce': '🎄 Due to high demand, new orders are no longer guaranteed to arrive by Christmas (more likely in the Valley) · Closed Dec 25',
     'ship.prep': "⏱ Due to high demand, your order may take longer than usual and we can't guarantee it arrives by Christmas. From Peñitas to Mercedes it's more likely, since we deliver it ourselves. Closed Dec 25.",
   });
 }
@@ -744,7 +753,7 @@ function renderCartDrawerShell() {
 const needsShipping = () => {
   const items = Cart.get();
   if (!items.length) return false;
-  return HOLIDAY ? !items.some((i) => productById(i.productId).shipIncluded) : Cart.total() < FREE_SHIP_MIN;
+  return PROMO ? !items.some((i) => productById(i.productId).shipIncluded) : Cart.total() < FREE_SHIP_MIN;
 };
 const cartSignature = () => Cart.get().map((i) => `${i.productId}:${i.size || ''}:${extraPacks(i)}:${i.qty}`).sort().join(',');
 const SHIP_KEY = 'lc_ship_v1';
@@ -776,7 +785,7 @@ function renderShipping() {
     <div class="py-5 space-y-3">
       <p class="font-display text-lg text-plum">${t('ship.title')}</p>
       <p class="text-xs text-plum/70 -mt-2">${t('ship.intro')}</p>
-      ${HOLIDAY ? '' : `<p class="text-sm text-plum bg-blush/40 rounded-xl p-3">${t('ship.toFree', { n: money(FREE_SHIP_MIN - sub) })}</p>`}
+      ${PROMO ? '' : `<p class="text-sm text-plum bg-blush/40 rounded-xl p-3">${t('ship.toFree', { n: money(FREE_SHIP_MIN - sub) })}</p>`}
       ${field('name', 'name')}
       ${field('address-line1', 'street1')}
       ${field('address-line2', 'street2')}
