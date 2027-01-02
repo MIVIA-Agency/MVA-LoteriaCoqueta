@@ -132,9 +132,12 @@ const PRODUCTS = [ // id, Spanish, English, price, has coin organizer
 const prod = (id) => PRODUCTS.find((p) => p[0] === id) || [id, id, id, 0, false];
 const DESIGNS = [['Sakura','Sakura'], ['Rosas','Roses'], ['Mandala','Mandala'], ['Azteca','Aztec'], ['Liso','Plain']];
 const COLORS = [ // [Spanish, English]
-  ['Rosa bebé','Baby pink'], ['Morado','Purple'], ['Verde','Green'], ['Celeste turquesa','Turquoise'], ['Verde agua','Teal'],
+  ['Rosa bebé','Baby pink'], ['Morado','Purple'], ['Verde neón','Neon green'], ['Celeste turquesa','Turquoise'], ['Verde agua','Teal'],
   ['Rojo','Red'], ['Amarillo','Yellow'], ['Azul','Blue'],
 ];
+// Verde was renamed Verde neón on 2027-01-01; older orders still carry the old name.
+const OLD_COLORS = [['Verde','Green']];
+const currentColor = (c) => c === 'Verde' ? 'Verde neón' : c;
 const ORIGINS = ['TikTok', 'Facebook', 'Instagram', 'WhatsApp', 'En persona', 'Otro'];
 const METHODS = ['Efectivo', 'Cash App', 'Zelle', 'Venmo', 'Link de Stripe', 'Otro'];
 
@@ -153,8 +156,9 @@ function parseLine(line) {
   const k = KINDS.find(([re]) => re.test(kindTxt));
   const dRaw = (head.match(/(?:Diseño|Design): (Sakura|Rosas|Roses|Mandala|Azteca|Aztec|Liso|Plain)\b/) || head.match(/\b(Sakura|Mandala|Liso|Plain)\b/) || [])[1] || '';
   const design = (DESIGNS.find((d) => d[1] === dRaw && d[0] !== 'Liso') || [dRaw])[0]; // English names back to Spanish (Plain stays as is, like before)
-  const col = [...COLORS].sort((a, b) => b[0].length - a[0].length).find(([es, en]) =>
+  const found = [...COLORS, ...OLD_COLORS].sort((a, b) => b[0].length - a[0].length).find(([es, en]) =>
     new RegExp(`(Color: |· )(${es}|${en})\\b`, 'i').test(head) || head.toLowerCase().includes(es.toLowerCase()));
+  const col = found && COLORS.find((c) => c[0] === currentColor(found[0]));
   const size = (head.match(/(?:Tamaño|Size): ([^·]+)/) || [])[1]?.trim() || '';
   const notes = (head.match(/(?:Notas|Notes): ([\s\S]*)$/) || [])[1]?.trim() || '';
   const coinTxt = head.replace(/(?:Notas|Notes): [\s\S]*$/, '');
@@ -185,7 +189,10 @@ const itemLine = (i, L) => {
 };
 const addrText = (o) => [o.shipName && o.shipName !== o.name ? o.shipName : '', o.addr.line1, o.addr.line2, [o.addr.city, [o.addr.state, o.addr.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(', ');
 const money = (cents) => '$' + (cents / 100).toFixed(2);
+// Confirmation messages are New Year themed through Jan 7 2027 (Central Time), then switch to the general version on their own.
+const NEW_YEAR_ENDS = Date.parse('2027-01-08T06:00:00Z');
 function confirmMsg(o) {
+  const newYear = Date.now() < NEW_YEAR_ENDS, deco = newYear ? '🎆' : '✨';
   const L = o.lang, es = L === 'es', items = o.items;
   const upgraded = items.some((i) => i.from && i.org !== 'pers' && i.org !== 'old'), pers = items.some((i) => i.org === 'pers');
   let m = es ? `¡Hola ${o.first}! 🌸 Te escribo de parte de Lotería Coqueta para confirmar tu pedido:\n\n`
@@ -202,33 +209,33 @@ function confirmMsg(o) {
     : `One update: we improved the organizer so every coin has its own made-to-fit spot, so we no longer offer the custom option. 🙏 You can choose:\n1️⃣ Mixed: 4 quarters, 3 dimes, 2 nickels\n2️⃣ Quarters only: 8\nWhich one would you like?\n\n`;
   const city = o.addr.city || (es ? 'el Valle' : 'the Valley');
   if (o.del === 'local') m += es
-    ? `🚗 Como estás en ${city}, te lo entregamos en persona sin costo. Te avisamos en cuanto esté listo para ponernos de acuerdo en el día y la hora. 🎄\n\n`
-    : `🚗 Since you're in ${city}, we'll deliver it to you in person at no cost. We'll message you as soon as it's ready to set up a day and time. 🎄\n\n`;
+    ? `🚗 Como estás en ${city}, te lo entregamos en persona sin costo. Te avisamos en cuanto esté listo para ponernos de acuerdo en el día y la hora. ${deco}\n\n`
+    : `🚗 Since you're in ${city}, we'll deliver it to you in person at no cost. We'll message you as soon as it's ready to set up a day and time. ${deco}\n\n`;
   else if (o.del === 'trip') m += es
-    ? `🚗 Vamos a estar en tu área y te lo entregamos en persona${addrText(o) ? ' en ' + addrText(o) : ''}. Te avisamos el día y te mandamos una foto al dejarlo. 🎄\n\n`
-    : `🚗 We'll be in your area and will deliver it in person${addrText(o) ? ' to ' + addrText(o) : ''}. We'll let you know the day and send you a photo when we drop it off. 🎄\n\n`;
+    ? `🚗 Vamos a estar en tu área y te lo entregamos en persona${addrText(o) ? ' en ' + addrText(o) : ''}. Te avisamos el día y te mandamos una foto al dejarlo. ${deco}\n\n`
+    : `🚗 We'll be in your area and will deliver it in person${addrText(o) ? ' to ' + addrText(o) : ''}. We'll let you know the day and send you a photo when we drop it off. ${deco}\n\n`;
   else if (o.del === 'pickup') m += es
-    ? `📍 Te avisamos en cuanto esté listo para que pases a recogerlo. 🎄\n\n`
-    : `📍 We'll message you as soon as it's ready so you can pick it up. 🎄\n\n`;
+    ? `📍 Te avisamos en cuanto esté listo para que pases a recogerlo. ${deco}\n\n`
+    : `📍 We'll message you as soon as it's ready so you can pick it up. ${deco}\n\n`;
   else m += es
-    ? `📦 Una vez que esté listo, lo enviaremos por USPS a:\n${addrText(o)}\nTe mandamos el número de rastreo en cuanto salga. 🎄\n\n`
-    : `📦 Once it's ready, we'll ship it with USPS to:\n${addrText(o)}\nWe'll send you the tracking number as soon as it ships. 🎄\n\n`;
-  m += es ? `Por favor revisa que todo esté correcto. ¡Muchas gracias por tu compra! 💕` : `Please check that everything looks right. Thank you so much for your order! 💕`;
+    ? `📦 Una vez que esté listo, lo enviaremos por USPS a:\n${addrText(o)}\nTe mandamos el número de rastreo en cuanto salga. ${deco}\n\n`
+    : `📦 Once it's ready, we'll ship it with USPS to:\n${addrText(o)}\nWe'll send you the tracking number as soon as it ships. ${deco}\n\n`;
+  m += es ? `Por favor revisa que todo esté correcto. ¡Muchas gracias por tu compra!${newYear ? ' ¡Feliz Año Nuevo! 🎉' : ''} 💕` : `Please check that everything looks right. Thank you so much for your order!${newYear ? ' Happy New Year! 🎉' : ''} 💕`;
   return m;
 }
 function nextMsg(o) {
   const es = o.lang === 'es';
   const cod = o.source === 'social' && o.pay !== 'paid' && o.total ? (es ? ` El total es ${money(o.total)}, se paga al entregar.` : ` The total is ${money(o.total)}, paid at delivery.`) : '';
   if (o.del === 'pickup') return es
-    ? `¡Hola ${o.first}! 🌸 Te escribo de parte de Lotería Coqueta: tu pedido ya está listo para recoger. 🎁 ¿Qué día y hora te queda bien?${cod}`
-    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is ready for pickup. 🎁 What day and time works for you?${cod}`;
+    ? `¡Hola ${o.first}! 🌸 Te escribo de parte de Lotería Coqueta: tu pedido ya está listo para recoger. 🛍️ ¿Qué día y hora te queda bien?${cod}`
+    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is ready for pickup. 🛍️ What day and time works for you?${cod}`;
   if (o.del !== 'ship') return es
-    ? `¡Hola ${o.first}! 🌸 Te escribo de parte de Lotería Coqueta: tu pedido ya está listo. 🎁 ¿Qué día y hora te queda bien para entregártelo${addrText(o) ? ' en ' + addrText(o) : ''}?${cod}`
-    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is ready. 🎁 What day and time works best for us to deliver it${addrText(o) ? ' to ' + addrText(o) : ''}?${cod}`;
+    ? `¡Hola ${o.first}! 🌸 Te escribo de parte de Lotería Coqueta: tu pedido ya está listo. 🛍️ ¿Qué día y hora te queda bien para entregártelo${addrText(o) ? ' en ' + addrText(o) : ''}?${cod}`
+    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is ready. 🛍️ What day and time works best for us to deliver it${addrText(o) ? ' to ' + addrText(o) : ''}?${cod}`;
   const t = o.s.track || '________', url = `https://tools.usps.com/go/TrackConfirmAction?tLabels=${t}`;
   return es
-    ? `¡Hola ${o.first}! 🌸 Tu pedido de Lotería Coqueta ya va en camino por USPS. 📦\n\nNúmero de rastreo: ${t}\nRastréalo aquí: ${url}\n\nPuede decir "Label created" hasta que USPS lo escanee. ¡Gracias por tu compra! 🎄💕`
-    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is on its way with USPS. 📦\n\nTracking number: ${t}\nTrack it here: ${url}\n\nIt may say "Label created" until USPS scans it. Thank you for your order! 🎄💕`;
+    ? `¡Hola ${o.first}! 🌸 Tu pedido de Lotería Coqueta ya va en camino por USPS. 📦\n\nNúmero de rastreo: ${t}\nRastréalo aquí: ${url}\n\nPuede decir "Label created" hasta que USPS lo escanee. ¡Gracias por tu compra! 💕`
+    : `Hi ${o.first}! 🌸 We're speaking on behalf of Lotería Coqueta. Your order is on its way with USPS. 📦\n\nTracking number: ${t}\nTrack it here: ${url}\n\nIt may say "Label created" until USPS scans it. Thank you for your order! 💕`;
 }
 
 /* ---------- Data ---------- */
@@ -289,7 +296,7 @@ async function api(path, opts = {}) {
 async function load() {
   try {
     const d = await api('/api/dashboard/orders');
-    RAW = d.orders; STATE = d.state; MANUAL = d.manual || []; build(); render();
+    RAW = d.orders; STATE = d.state; MANUAL = (d.manual || []).map((m) => ({ ...m, items: m.items.map((i) => ({ ...i, c: currentColor(i.c) })) })); build(); render();
   } catch (e) { if (e.message !== '401') document.getElementById('main').innerHTML = `<p class="err">No se pudieron cargar los pedidos: ${esc(e.message)}</p>`; }
 }
 async function save(o, patch) {
@@ -302,8 +309,8 @@ async function save(o, patch) {
 /* ---------- UI ---------- */
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const wa = (o, text) => `https://wa.me/1${o.phone}?text=${encodeURIComponent(text)}`;
-const SUBJ = { es: ['Tu pedido de Lotería Coqueta 🌸', 'Tu pedido de Lotería Coqueta va en camino 📦', 'Tu pedido de Lotería Coqueta está listo 🎁'],
-               en: ['Your Lotería Coqueta order 🌸', 'Your Lotería Coqueta order is on its way 📦', 'Your Lotería Coqueta order is ready 🎁'] };
+const SUBJ = { es: ['Tu pedido de Lotería Coqueta 🌸', 'Tu pedido de Lotería Coqueta va en camino 📦', 'Tu pedido de Lotería Coqueta está listo 🛍️'],
+               en: ['Your Lotería Coqueta order 🌸', 'Your Lotería Coqueta order is on its way 📦', 'Your Lotería Coqueta order is ready 🛍️'] };
 const mail = (o, text, which) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(o.email)}&su=${encodeURIComponent(SUBJ[o.lang][which])}&body=${encodeURIComponent(text + '\n\nLotería Coqueta\nloteriacoqueta.com')}`;
 const fmtDate = (d) => d.toLocaleString('es-MX', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
 const fmtPhone = (p) => p && p.length === 10 ? `(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}` : (p || '');

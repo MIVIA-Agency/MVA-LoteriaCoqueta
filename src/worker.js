@@ -47,7 +47,7 @@ const DESIGNS = { sakura: 'Sakura', mandala: 'Mandala', liso: { es: 'Liso', en: 
 const COLORS = {
   'rosa-bebe': { es: 'Rosa bebé', en: 'Baby pink' },
   'morado': { es: 'Morado', en: 'Purple' },
-  'verde': { es: 'Verde', en: 'Green' },
+  'verde': { es: 'Verde neón', en: 'Neon green' },
   'celeste-turquesa': { es: 'Celeste turquesa', en: 'Turquoise' },
   'verde-agua': { es: 'Verde agua', en: 'Teal' },
   'rojo': { es: 'Rojo', en: 'Red' },

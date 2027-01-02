@@ -258,7 +258,7 @@ function setLang(lang) {
 const COLORS = [
   { id: 'rosa-bebe', name: { es: 'Rosa bebé', en: 'Baby pink' }, hex: '#F4A9C4' },
   { id: 'morado', name: { es: 'Morado', en: 'Purple' }, hex: '#9B5DE5' },
-  { id: 'verde', name: { es: 'Verde', en: 'Green' }, hex: '#3DBE4E' },
+  { id: 'verde', name: { es: 'Verde neón', en: 'Neon green' }, hex: '#3DBE4E' },
   { id: 'celeste-turquesa', name: { es: 'Celeste turquesa', en: 'Turquoise' }, hex: '#2EC4D6' },
   { id: 'verde-agua', name: { es: 'Verde agua', en: 'Teal' }, hex: '#1A9A86' },
   { id: 'rojo', name: { es: 'Rojo', en: 'Red' }, hex: '#E63131' },
